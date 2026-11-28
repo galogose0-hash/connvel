@@ -4,7 +4,7 @@
   var SESSION_KEY = "connvel_admin_session";
   var API_STATE_URL = "/api/state";
   var MAX_LATEST = 6;
-  var MAX_TRENDING = 3;
+  var MAX_TRENDING = 10;
   var MAX_POSTER_SIZE = 1.5 * 1024 * 1024;
   var AUTHOR_PHOTO_SIZE = 800;
   var MAX_AUTHOR_PHOTO_SOURCE_SIZE = 12 * 1024 * 1024;
@@ -19,7 +19,8 @@
     penulis: { label: "Penulis", title: "Kelola Penulis" },
     "kotak-masuk": { label: "Kotak Masuk Penulis", title: "Kotak Masuk Penulis" },
     komentar: { label: "Kelola Komentar", title: "Komentar Pembaca" },
-    pengumuman: { label: "Pengumuman", title: "Kelola Pengumuman" }
+    pengumuman: { label: "Pengumuman", title: "Kelola Pengumuman" },
+    "surat-pilihan": { label: "Surat dan Pilihan", title: "Surat dan Pilihan" }
   };
 
   var EMPTY_DATA = {
@@ -29,7 +30,9 @@
     home: { spotlight: "", latest: [], trending: [] },
     announcements: [],
     submissions: [],
-    comments: []
+    comments: [],
+    editorLetter: { title: "", body: "", date: "", signature: "" },
+    editorPicks: { title: "", intro: "", editorNote: "", trendingNote: "", closing: "" }
   };
   var DATA = EMPTY_DATA;
   var selectedNovelId = "";
@@ -61,6 +64,7 @@
   var homeStatusTimer = null;
   var novelStatusTimer = null;
   var announcementStatusTimer = null;
+  var editorStatusTimer = null;
 
   function $(selector, root) {
     return (root || document).querySelector(selector);
@@ -760,6 +764,27 @@
     }));
   }
 
+  function hydrateEditorLetter(source) {
+    var value = source && typeof source === "object" ? source : {};
+    return {
+      title: String(value.title || "").trim(),
+      body: String(value.body || "").trim(),
+      date: String(value.date || "").slice(0, 10),
+      signature: String(value.signature || "").trim()
+    };
+  }
+
+  function hydrateEditorPicks(source) {
+    var value = source && typeof source === "object" ? source : {};
+    return {
+      title: String(value.title || "").trim(),
+      intro: String(value.intro || "").trim(),
+      editorNote: String(value.editorNote || "").trim(),
+      trendingNote: String(value.trendingNote || "").trim(),
+      closing: String(value.closing || "").trim()
+    };
+  }
+
   function hydrateData(raw) {
     var source = raw && typeof raw === "object" ? raw : {};
     return {
@@ -769,7 +794,9 @@
       home: Object.assign({ spotlight: "", latest: [], trending: [] }, source.home || {}),
       announcements: hydrateAnnouncements(source),
       submissions: Array.isArray(source.submissions) ? source.submissions : [],
-      comments: Array.isArray(source.comments) ? source.comments : []
+      comments: Array.isArray(source.comments) ? source.comments : [],
+      editorLetter: hydrateEditorLetter(source.editorLetter),
+      editorPicks: hydrateEditorPicks(source.editorPicks)
     };
   }
 
@@ -1108,6 +1135,13 @@
         element.classList.remove("is-visible");
       }, 3600);
     }
+    if (timerName === "editor") {
+      window.clearTimeout(editorStatusTimer);
+      editorStatusTimer = window.setTimeout(function () {
+        element.textContent = "";
+        element.classList.remove("is-visible");
+      }, 3600);
+    }
   }
 
   function getSession() {
@@ -1141,11 +1175,24 @@
     $("#sidebar-open").setAttribute("aria-expanded", "false");
   }
 
+  function syncBerandaNav(view) {
+    var parent = $('[data-nav-group="beranda"]');
+    var submenu = $("#nav-group-beranda");
+    if (!parent || !submenu) {
+      return;
+    }
+    var active = view === "beranda" || view === "surat-pilihan";
+    parent.classList.toggle("has-active", active);
+    parent.setAttribute("aria-expanded", active ? "true" : "false");
+    submenu.hidden = !active;
+  }
+
   function setView(view, updateLocation) {
     if (!VIEWS[view]) {
       view = "ringkasan";
     }
     currentView = view;
+    syncBerandaNav(view);
 
     $$("[data-view-panel]").forEach(function (panel) {
       panel.hidden = panel.getAttribute("data-view-panel") !== view;
@@ -1189,6 +1236,8 @@
       renderComments();
     } else if (view === "pengumuman") {
       renderAnnouncement();
+    } else if (view === "surat-pilihan") {
+      renderEditor();
     }
 
     closeSidebar();
@@ -1308,7 +1357,7 @@
       spotlight = visibleIds[0] || "";
     }
 
-    $("#spotlight-select").innerHTML = visibleNovels.length
+    $("#editor-pick-select").innerHTML = visibleNovels.length
       ? visibleNovels.map(function (novel) {
         return '<option value="' + escapeHtml(novel.id) + '"' +
           (novel.id === spotlight ? " selected" : "") + ">" +
@@ -1781,6 +1830,35 @@
     }
   }
 
+  function renderEditor() {
+    var letter = DATA.editorLetter || EMPTY_DATA.editorLetter;
+    $("#editor-letter-title").value = letter.title || "";
+    $("#editor-letter-date").value = letter.date || "";
+    $("#editor-letter-body").value = letter.body || "";
+    $("#editor-letter-signature").value = letter.signature || "";
+
+    var picks = DATA.editorPicks || EMPTY_DATA.editorPicks;
+    $("#editor-picks-title").value = picks.title || "";
+    $("#editor-picks-intro").value = picks.intro || "";
+    $("#editor-picks-editor-note").value = picks.editorNote || "";
+    $("#editor-picks-trending-note").value = picks.trendingNote || "";
+    $("#editor-picks-closing").value = picks.closing || "";
+
+    var home = DATA.home || {};
+    var editorPick = (DATA.novels || []).find(function (novel) { return novel.id === home.spotlight; });
+    var trending = (home.trending || []).map(function (id) {
+      return (DATA.novels || []).find(function (novel) { return novel.id === id; });
+    }).filter(Boolean);
+
+    $("#editor-picks-preview").innerHTML =
+      '<p class="dash-kicker">Pilihan editor</p><p>' +
+      escapeHtml(editorPick ? editorPick.title : "Belum ada novel pilihan editor.") +
+      '</p><p class="dash-kicker">Trending (' + trending.length + " / " + MAX_TRENDING + ")</p><p>" +
+      escapeHtml(trending.length
+        ? trending.map(function (novel) { return novel.title; }).join(", ")
+        : "Belum ada novel trending.") + "</p>";
+  }
+
   function renderAll() {
     renderSummary();
     renderHome();
@@ -1790,6 +1868,7 @@
     renderInbox();
     renderComments();
     renderAnnouncement();
+    renderEditor();
   }
 
   function openDialog(dialog) {
@@ -2139,6 +2218,18 @@
   function initEvents() {
     initChapterEditorTools();
 
+    $$("[data-nav-group]").forEach(function (button) {
+      button.addEventListener("click", function () {
+        var submenu = document.getElementById("nav-group-" + button.getAttribute("data-nav-group"));
+        if (!submenu) {
+          return;
+        }
+        var expanded = button.getAttribute("aria-expanded") === "true";
+        button.setAttribute("aria-expanded", expanded ? "false" : "true");
+        submenu.hidden = expanded;
+      });
+    });
+
     $$("[data-view]").forEach(function (button) {
       button.addEventListener("click", function () {
         setView(button.getAttribute("data-view"));
@@ -2189,7 +2280,7 @@
       var trending = $$('#trending-options input[type="checkbox"]:checked').map(function (input) {
         return input.value;
       });
-      var spotlight = $("#spotlight-select").value;
+      var spotlight = $("#editor-pick-select").value;
 
       if (!latest.length) {
         setStatus($("#home-status"), "Pilih minimal satu novel untuk Rilisan Terbaru.", "home");
@@ -2328,6 +2419,54 @@
     $("#announcement-cancel").addEventListener("click", function () {
       resetAnnouncementForm();
       $("#announcement-title").focus();
+    });
+
+    $("#editor-form").addEventListener("submit", async function (event) {
+      event.preventDefault();
+      var letterTitle = $("#editor-letter-title").value.trim();
+      var letterBody = $("#editor-letter-body").value.trim();
+      var picksTitle = $("#editor-picks-title").value.trim();
+
+      if (!letterTitle) {
+        setStatus($("#editor-status"), "Judul surat wajib diisi.", "editor");
+        $("#editor-letter-title").focus();
+        return;
+      }
+      if (!letterBody) {
+        setStatus($("#editor-status"), "Isi surat wajib diisi.", "editor");
+        $("#editor-letter-body").focus();
+        return;
+      }
+      if (!picksTitle) {
+        setStatus($("#editor-status"), "Judul halaman wajib diisi.", "editor");
+        $("#editor-picks-title").focus();
+        return;
+      }
+
+      var previousLetter = Object.assign({}, DATA.editorLetter);
+      var previousPicks = Object.assign({}, DATA.editorPicks);
+      DATA.editorLetter = {
+        title: letterTitle,
+        body: letterBody,
+        date: $("#editor-letter-date").value,
+        signature: $("#editor-letter-signature").value.trim()
+      };
+      DATA.editorPicks = {
+        title: picksTitle,
+        intro: $("#editor-picks-intro").value.trim(),
+        editorNote: $("#editor-picks-editor-note").value.trim(),
+        trendingNote: $("#editor-picks-trending-note").value.trim(),
+        closing: $("#editor-picks-closing").value.trim()
+      };
+      var message = "Surat & pilihan disimpan dan tersinkron ke halaman publik.";
+      if (await commit(message)) {
+        setStatus($("#editor-status"), message, "editor");
+        renderEditor();
+      } else {
+        DATA.editorLetter = previousLetter;
+        DATA.editorPicks = previousPicks;
+        renderEditor();
+      }
     });
 
     $("#catalog-search").addEventListener("input", renderCatalog);

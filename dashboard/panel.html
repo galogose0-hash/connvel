@@ -134,10 +134,19 @@
           <svg class="icon" aria-hidden="true"><use href="#dash-icon-grid"/></svg>
           <span>Ringkasan</span>
         </button>
-        <button class="dash-nav-item" type="button" data-view="beranda">
+        <button class="dash-nav-item dash-nav-parent" type="button" data-nav-group="beranda" aria-expanded="false" aria-controls="nav-group-beranda">
           <svg class="icon" aria-hidden="true"><use href="#dash-icon-home"/></svg>
-          <span>Kelola Beranda</span>
+          <span>Beranda</span>
+          <svg class="icon dash-nav-chevron" aria-hidden="true"><use href="#dash-icon-arrow"/></svg>
         </button>
+        <div class="dash-nav-sub" id="nav-group-beranda" hidden>
+          <button class="dash-nav-item" type="button" data-view="beranda">
+            <span>Kelola Beranda</span>
+          </button>
+          <button class="dash-nav-item" type="button" data-view="surat-pilihan">
+            <span>Surat dan Pilihan</span>
+          </button>
+        </div>
         <button class="dash-nav-item" type="button" data-view="katalog">
           <svg class="icon" aria-hidden="true"><use href="#dash-icon-book"/></svg>
           <span>Kelola Katalog</span>
@@ -243,7 +252,7 @@
           <div class="view-intro">
             <p class="eyebrow">Halaman utama</p>
             <h2>Pilih cerita yang <span class="serif-accent">tampil lebih dulu</span>.</h2>
-            <p>Atur rilisan terbaru, daftar trending, dan novel sorotan yang ingin ditonjolkan di beranda Connvel.</p>
+            <p>Atur rilisan terbaru, daftar trending, dan satu novel pilihan editor yang ditonjolkan di beranda dan halaman redaksi.</p>
           </div>
 
           <form class="dash-form" id="home-form">
@@ -262,11 +271,11 @@
             <div class="dash-card">
               <div class="dash-card-head">
                 <div>
-                  <p class="dash-kicker">Pilihan editor</p>
+                  <p class="dash-kicker">Trending</p>
                   <h2>Trending di Connvel</h2>
-                  <p class="dash-card-copy">Pilih hingga 3 novel untuk blok pilihan editor dan label trending.</p>
+                  <p class="dash-card-copy">Pilih 1–10 novel. Carousel publik otomatis looping saat trending lebih dari 5 novel.</p>
                 </div>
-                <span class="count-pill" id="trending-count">0 / 3</span>
+                <span class="count-pill" id="trending-count">0 / 10</span>
               </div>
               <div class="novel-check-grid" id="trending-options"></div>
             </div>
@@ -274,14 +283,14 @@
             <div class="dash-card">
               <div class="dash-card-head">
                 <div>
-                  <p class="dash-kicker">Sorotan utama</p>
-                  <h2>Novel Pilihan</h2>
-                  <p class="dash-card-copy">Novel ini dipakai sebagai sorotan utama di area editorial beranda.</p>
+                  <p class="dash-kicker">Pilihan editor</p>
+                  <h2>Novel Pilihan Editor</h2>
+                  <p class="dash-card-copy">Satu novel yang tampil tepat di bawah surat editor dan berbeda dari daftar trending.</p>
                 </div>
               </div>
               <div class="dash-field">
-                <label for="spotlight-select">Novel sorotan</label>
-                <select id="spotlight-select" name="spotlight"></select>
+                <label for="editor-pick-select">Novel pilihan editor</label>
+                <select id="editor-pick-select" name="editorPick"></select>
               </div>
             </div>
 
@@ -623,6 +632,103 @@
             <div class="submission-list" id="announcement-list"></div>
             <p class="empty-state" id="announcement-empty" hidden>Belum ada pengumuman. Tambahkan kabar pertama untuk pembaca.</p>
           </div>
+        </section>
+
+        <section class="dash-view" id="view-surat-pilihan" data-view-panel="surat-pilihan" hidden>
+          <div class="view-intro view-intro--split">
+            <div>
+              <p class="eyebrow">Halaman publik</p>
+              <h2>Surat dan pilihan <span class="serif-accent">dalam satu halaman</span>.</h2>
+              <p>Tulis surat editor, keterangan pilihan editor, dan catatan trending. Semuanya tampil bersama di /surateditor/pilihan.html.</p>
+              <a class="text-link" href="#beranda" data-view-link="beranda">Atur novel pilihan & trending</a>
+            </div>
+            <a class="btn btn-outline btn-small" href="../surateditor/pilihan.html" target="_blank" rel="noopener">
+              Buka Halaman
+              <svg class="icon" aria-hidden="true"><use href="#dash-icon-arrow"/></svg>
+            </a>
+          </div>
+
+          <form class="dash-form" id="editor-form">
+            <div class="dash-card">
+              <div class="dash-card-head">
+                <div>
+                  <p class="dash-kicker">Surat editor</p>
+                  <h2>Isi Surat</h2>
+                  <p class="dash-card-copy">Bagian paling atas halaman publik. Gunakan baris kosong untuk memisahkan paragraf.</p>
+                </div>
+              </div>
+
+              <div class="form-grid">
+                <div class="dash-field form-field--full">
+                  <label for="editor-letter-title">Judul surat</label>
+                  <input type="text" id="editor-letter-title" name="title" required>
+                </div>
+                <div class="dash-field">
+                  <label for="editor-letter-date">Tanggal surat</label>
+                  <input type="date" id="editor-letter-date" name="date">
+                </div>
+                <div class="dash-field">
+                  <label for="editor-letter-signature">Tanda tangan</label>
+                  <input type="text" id="editor-letter-signature" name="signature">
+                </div>
+                <div class="dash-field form-field--full">
+                  <label for="editor-letter-body">Isi surat</label>
+                  <textarea id="editor-letter-body" name="body" rows="10" required></textarea>
+                </div>
+              </div>
+            </div>
+
+            <div class="dash-card dash-card--spaced">
+              <div class="dash-card-head">
+                <div>
+                  <p class="dash-kicker">Pilihan editor & trending</p>
+                  <h2>Keterangan Halaman</h2>
+                  <p class="dash-card-copy">Teks ini tampil di bawah surat. Kosongkan kolom catatan jika ingin menyembunyikannya.</p>
+                </div>
+              </div>
+
+              <div class="form-grid">
+                <div class="dash-field form-field--full">
+                  <label for="editor-picks-title">Judul halaman</label>
+                  <input type="text" id="editor-picks-title" name="title" required>
+                </div>
+                <div class="dash-field form-field--full">
+                  <label for="editor-picks-intro">Pembuka halaman</label>
+                  <textarea id="editor-picks-intro" name="intro" rows="3"></textarea>
+                </div>
+                <div class="dash-field form-field--full">
+                  <label for="editor-picks-editor-note">Catatan pilihan editor</label>
+                  <textarea id="editor-picks-editor-note" name="editorNote" rows="3"></textarea>
+                </div>
+                <div class="dash-field form-field--full">
+                  <label for="editor-picks-trending-note">Catatan trending</label>
+                  <textarea id="editor-picks-trending-note" name="trendingNote" rows="3"></textarea>
+                </div>
+                <div class="dash-field form-field--full">
+                  <label for="editor-picks-closing">Penutup</label>
+                  <textarea id="editor-picks-closing" name="closing" rows="3"></textarea>
+                </div>
+              </div>
+            </div>
+
+            <div class="dash-card dash-card--spaced">
+              <div class="dash-card-head">
+                <div>
+                  <p class="dash-kicker">Pratinjau novel</p>
+                  <h2>Yang Akan Ditampilkan</h2>
+                </div>
+              </div>
+              <div id="editor-picks-preview"></div>
+            </div>
+
+            <div class="form-actions">
+              <button class="btn btn-primary" type="submit">
+                <svg class="icon" aria-hidden="true"><use href="#dash-icon-check"/></svg>
+                <span>Simpan Surat &amp; Pilihan</span>
+              </button>
+              <p class="form-status" id="editor-status" role="status" aria-live="polite"></p>
+            </div>
+          </form>
         </section>
       </main>
     </div>

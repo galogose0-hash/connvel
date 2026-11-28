@@ -160,7 +160,9 @@ export function sanitizeState(state) {
     home: source.home && typeof source.home === "object" ? source.home : {},
     announcements: announcements,
     comments: Array.isArray(source.comments) ? source.comments : [],
-    submissions: []
+    submissions: [],
+    editorLetter: source.editorLetter && typeof source.editorLetter === "object" ? source.editorLetter : {},
+    editorPicks: source.editorPicks && typeof source.editorPicks === "object" ? source.editorPicks : {}
   };
 }
 

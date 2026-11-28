@@ -10,6 +10,16 @@
   },
   "redirects": [
     {
+      "source": "/surateditor/bacasurat.html",
+      "destination": "/surateditor/pilihan.html",
+      "permanent": false
+    },
+    {
+      "source": "/surateditor/",
+      "destination": "/surateditor/pilihan.html",
+      "permanent": false
+    },
+    {
       "source": "/dashboard",
       "destination": "/dashboard/",
       "permanent": false

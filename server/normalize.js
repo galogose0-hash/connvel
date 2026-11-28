@@ -2,6 +2,50 @@
 
 var render = require("./render");
 
+var DEFAULT_EDITOR_LETTER = {
+  title: "Surat dari Redaksi",
+  body: "Halo, penjelajah cerita!\n\nMinggu ini kami memilih sebuah cerita yang mengajak kita berjalan perlahan: melihat peta, mengikuti jejak, dan akhirnya menemukan jalan pulang yang tidak pernah tercatat. Kami percaya cerita seperti ini layak dinikmati dengan sabar, satu bab demi satu bab.\n\nTerima kasih telah membaca, memberi ruang untuk setiap kisah, dan terus kembali ke Connvel. Jika kamu punya cerita yang ingin dibagikan, ruang tulis kami selalu terbuka.",
+  date: "2026-11-28",
+  signature: "Langlang, Owner Connvel"
+};
+
+var DEFAULT_EDITOR_PICKS = {
+  title: "Pilihan Editor & Trending",
+  intro: "Dua sudut pandang untuk menemukan cerita berikutnya: satu dari meja redaksi, satu dari pembaca yang terus berbicara tentangnya.",
+  editorNote: "Pilihan redaksi minggu ini: novel yang menuntun kita kembali ke tempat yang hilang dari peta.",
+  trendingNote: "Cerita yang paling banyak dibaca dan diperbincangkan minggu ini.",
+  closing: "Semua judul di atas bisa kamu temukan di katalog Connvel. Selamat membaca!"
+};
+
+function editorText(value, fallback) {
+  if (value == null) {
+    return fallback;
+  }
+  return String(value).trim();
+}
+
+function normalizeEditorLetter(raw) {
+  var source = raw && typeof raw === "object" ? raw : {};
+  var date = String(source.date == null ? DEFAULT_EDITOR_LETTER.date : source.date).slice(0, 10);
+  return {
+    title: editorText(source.title, DEFAULT_EDITOR_LETTER.title),
+    body: editorText(source.body, DEFAULT_EDITOR_LETTER.body),
+    date: date,
+    signature: editorText(source.signature, DEFAULT_EDITOR_LETTER.signature)
+  };
+}
+
+function normalizeEditorPicks(raw) {
+  var source = raw && typeof raw === "object" ? raw : {};
+  return {
+    title: editorText(source.title, DEFAULT_EDITOR_PICKS.title),
+    intro: editorText(source.intro, DEFAULT_EDITOR_PICKS.intro),
+    editorNote: editorText(source.editorNote, DEFAULT_EDITOR_PICKS.editorNote),
+    trendingNote: editorText(source.trendingNote, DEFAULT_EDITOR_PICKS.trendingNote),
+    closing: editorText(source.closing, DEFAULT_EDITOR_PICKS.closing)
+  };
+}
+
 function toInteger(value, fallback) {
   var number = parseInt(value, 10);
   return Number.isFinite(number) ? number : fallback;
@@ -175,7 +219,7 @@ function normalizeState(raw) {
 
   var homeSource = source.home && typeof source.home === "object" ? source.home : {};
   var latest = uniqueKnownIds(homeSource.latest, 6);
-  var trending = uniqueKnownIds(homeSource.trending, 3);
+  var trending = uniqueKnownIds(homeSource.trending, 10);
   var spotlight = novelIdMap[homeSource.spotlight] || homeSource.spotlight;
   if (!knownNovelIds[spotlight] || visibleIds.indexOf(spotlight) === -1) {
     spotlight = visibleIds[0] || novels[0] && novels[0].id || "";
@@ -301,7 +345,9 @@ function normalizeState(raw) {
     },
     announcements: announcements,
     submissions: submissions,
-    comments: comments
+    comments: comments,
+    editorLetter: normalizeEditorLetter(source.editorLetter),
+    editorPicks: normalizeEditorPicks(source.editorPicks)
   };
 }
 

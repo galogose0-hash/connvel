@@ -397,9 +397,41 @@ body.menu-open .site-header {
   transition: color 0.25s ease, background-color 0.25s ease;
 }
 
-.nav-link:hover {
+.nav-link::before {
+  content: "";
+  position: absolute;
+  bottom: 5px;
+  left: 50%;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--accent);
+  transform: translateX(-50%) scale(0);
+  transition: transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.nav-link::after {
+  content: "";
+  position: absolute;
+  right: 14px;
+  bottom: 5px;
+  left: 14px;
+  height: 2px;
+  border-radius: 999px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: center;
+}
+
+.nav-link:hover,
+.nav-link:focus-visible {
   background: rgba(36, 28, 22, 0.05);
   color: var(--ink);
+}
+
+.nav-link:hover::before,
+.nav-link:focus-visible::before {
+  transform: translateX(-50%) scale(1);
 }
 
 .nav-link.is-active {
@@ -407,16 +439,23 @@ body.menu-open .site-header {
   font-weight: 600;
 }
 
+.nav-link.is-active::before {
+  transform: translateX(-50%) scale(0);
+}
+
 .nav-link.is-active::after {
-  content: "";
-  position: absolute;
-  bottom: 2px;
-  left: 50%;
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  background: var(--accent);
-  transform: translateX(-50%);
+  transform: scaleX(1);
+  animation: nav-underline-center-out 0.32s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes nav-underline-center-out {
+  from {
+    transform: scaleX(0);
+  }
+
+  to {
+    transform: scaleX(1);
+  }
 }
 
 .header-actions {
@@ -437,20 +476,24 @@ body.menu-open .site-header {
 .login-link::after {
   content: "";
   position: absolute;
+  right: 0;
   bottom: -4px;
   left: 0;
-  width: 0;
   height: 1px;
   background: var(--accent);
-  transition: width 0.3s ease;
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 0.32s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
-.login-link:hover {
+.login-link:hover,
+.login-link:focus-visible {
   color: var(--accent-deep);
 }
 
-.login-link:hover::after {
-  width: 100%;
+.login-link:hover::after,
+.login-link:focus-visible::after {
+  transform: scaleX(1);
 }
 
 .menu-toggle {

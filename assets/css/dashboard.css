@@ -168,8 +168,9 @@
 }
 
 .form-actions--start {
-  justify-content: flex-start;
+  justify-content: center;
   margin-top: 18px;
+  text-align: center;
 }
 
 .form-status {
@@ -986,8 +987,9 @@
 }
 
 .dash-grid-2--wide {
-  grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
-  margin-bottom: 20px;
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 1080px;
+  margin: 0 auto 20px;
 }
 
 .dash-card {
@@ -2027,8 +2029,12 @@
 /* Dialog */
 
 .dash-dialog {
-  width: min(680px, calc(100% - 30px));
-  max-height: min(88vh, 900px);
+  position: fixed;
+  inset: 0;
+  width: min(880px, calc(100vw - 48px));
+  height: fit-content;
+  max-height: min(92vh, 980px);
+  margin: auto;
   padding: 0;
   overflow: auto;
   border: 0;
@@ -2039,11 +2045,11 @@
 }
 
 .dash-dialog--editor {
-  width: min(880px, calc(100% - 30px));
+  width: min(1180px, calc(100vw - 48px));
 }
 
 .dash-dialog--editor textarea {
-  min-height: 320px;
+  min-height: min(52vh, 460px);
   line-height: 1.7;
 }
 
@@ -2390,7 +2396,7 @@
 }
 
 .crop-dialog {
-  width: min(520px, calc(100% - 30px));
+  width: min(640px, calc(100vw - 48px));
 }
 
 .crop-inner {

@@ -172,17 +172,25 @@ var SPRITE_SVG = '<svg class="svg-sprite" aria-hidden="true" focusable="false">'
   '<symbol id="icon-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7"/></symbol>' +
   "</svg>";
 
-function siteHeader() {
+function siteHeader(active) {
+  var activeKey = active || "jelajahi";
+
+  function navLink(key, href, label) {
+    var isActive = activeKey === key;
+    return '<a class="nav-link' + (isActive ? " is-active" : "") + '" href="' + href + '"' +
+      (isActive ? ' aria-current="page"' : "") + ">" + label + "</a>";
+  }
+
   return '<header class="site-header" id="top">' +
     '<div class="container header-inner">' +
     '<a class="brand" href="../index.html" aria-label="Connvel — beranda">' + BRAND_SVG +
     '<span class="brand-name">Connvel<span class="brand-dot">.</span></span></a>' +
     '<nav class="main-nav" aria-label="Utama">' +
-    '<a class="nav-link" href="../index.html">Beranda</a>' +
-    '<a class="nav-link is-active" href="../browse.html" aria-current="page">Jelajahi</a>' +
-    '<a class="nav-link" href="../penulis/index.html">Penulis</a>' +
-    '<a class="nav-link" href="../novelis/ruang-tulis.html">Menulis</a>' +
-    '<a class="nav-link" href="../tentang/about.html">Tentang Connvel</a>' +
+    navLink("beranda", "../index.html", "Beranda") +
+    navLink("jelajahi", "../browse.html", "Jelajahi") +
+    navLink("penulis", "../penulis/index.html", "Penulis") +
+    navLink("menulis", "../novelis/ruang-tulis.html", "Menulis") +
+    navLink("tentang", "../tentang/about.html", "Tentang Connvel") +
     "</nav>" +
     '<div class="header-actions">' +
     '<a class="btn btn-primary btn-small" href="../info/index.html">Pengumuman</a>' +
@@ -307,7 +315,7 @@ function renderNovelPage(novel, chapters, authors) {
     '<link rel="stylesheet" href="../assets/css/novel.css">' +
     "<script>document.documentElement.classList.add('js');</script></head><body>" +
     '<a class="skip-link" href="#main">Lompat ke konten</a>' +
-    SPRITE_SVG + siteHeader() +
+    SPRITE_SVG + siteHeader("jelajahi") +
     '<main id="main" tabindex="-1"><section class="novel-detail-hero" aria-labelledby="novel-title">' +
     '<div class="container novel-detail-grid">' +
     '<div class="novel-poster" data-reveal><figure class="novel-poster-frame">' +
@@ -513,7 +521,7 @@ function renderAuthorPage(author, novels) {
     '<link rel="stylesheet" href="../assets/css/penulis.css">' +
     "<script>document.documentElement.classList.add('js');</script></head><body>" +
     '<a class="skip-link" href="#main">Lompat ke konten</a>' +
-    SPRITE_SVG + siteHeader() +
+    SPRITE_SVG + siteHeader("penulis") +
     '<main id="main" tabindex="-1">' +
     '<section class="author-detail-hero" aria-labelledby="author-title"><div class="container author-detail-grid">' +
     '<figure class="author-portrait" data-reveal>' + portrait + "</figure>" +

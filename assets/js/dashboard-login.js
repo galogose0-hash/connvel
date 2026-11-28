@@ -20,7 +20,7 @@
   }
 
   if (hasActiveSession()) {
-    window.location.replace("/dashboard/panel.html");
+    window.location.replace("/HSBdu634NSD23r57mDNmeokf/oKSxm/Sndnj0/panel.html");
     return;
   }
 
@@ -82,7 +82,7 @@
         loginAt: now,
         expiresAt: now + SESSION_DURATION
       }));
-      window.location.href = "/dashboard/panel.html";
+      window.location.href = "/HSBdu634NSD23r57mDNmeokf/oKSxm/Sndnj0/panel.html";
     }).catch(function (error) {
       resetSubmit();
       showError(error.message || "Gagal memeriksa kunci. Pastikan koneksi tersedia.");

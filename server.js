@@ -9,6 +9,7 @@ var render = require("./server/render");
 var normalizeState = require("./server/normalize").normalizeState;
 
 var ROOT = __dirname;
+var DASHBOARD_BASE = "/HSBdu634NSD23r57mDNmeokf/oKSxm/Sndnj0";
 var DATA_DIR = path.join(ROOT, "data");
 var DATA_FILE = path.join(DATA_DIR, "connvel.json");
 var UPLOAD_DIR = path.join(ROOT, "assets", "images", "uploads");
@@ -454,8 +455,8 @@ function serveStatic(request, response, pathname) {
   if (pathname === "/" || pathname === "") {
     pathname = "/index.html";
   }
-  if (pathname === "/dashboard" || pathname === "/dashboard/") {
-    pathname = "/dashboard/index.html";
+  if (pathname === DASHBOARD_BASE || pathname === DASHBOARD_BASE + "/") {
+    pathname = DASHBOARD_BASE + "/index.html";
   }
 
   var decoded;
@@ -543,7 +544,7 @@ function start() {
   var server = createServer();
   server.listen(PORT, function () {
     console.log("Connvel berjalan di http://localhost:" + PORT);
-    console.log("Dashboard: http://localhost:" + PORT + "/dashboard/");
+    console.log("Dashboard: http://localhost:" + PORT + DASHBOARD_BASE + "/");
     try {
       var state = readState();
       syncGeneratedFiles(state, null);

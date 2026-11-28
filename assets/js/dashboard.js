@@ -1154,7 +1154,7 @@
 
   function logout() {
     window.sessionStorage.removeItem(SESSION_KEY);
-    window.location.replace("/dashboard/");
+    window.location.replace("/HSBdu634NSD23r57mDNmeokf/oKSxm/Sndnj0/");
   }
 
   function openSidebar() {

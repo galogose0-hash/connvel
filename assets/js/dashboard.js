@@ -2481,9 +2481,10 @@
       });
     });
 
+    var chapterEditor = $("#chapter-editor-dialog");
     $$(".dash-dialog").forEach(function (dialog) {
       dialog.addEventListener("click", function (event) {
-        if (event.target === dialog) {
+        if (event.target === dialog && dialog !== chapterEditor) {
           closeDialog(dialog);
         }
       });
@@ -2733,6 +2734,30 @@
     });
 
     $("#chapter-editor-dialog").addEventListener("close", resetChapterEditor);
+    $("#chapter-editor-dialog").addEventListener("cancel", function (event) {
+      event.preventDefault();
+    });
+
+    var chapterEditorConfirm = $("#chapter-editor-confirm-dialog");
+
+    $("#chapter-editor-close").addEventListener("click", function () {
+      openDialog(chapterEditorConfirm);
+    });
+
+    $("#chapter-editor-confirm-discard").addEventListener("click", function () {
+      closeDialog(chapterEditorConfirm);
+      closeDialog($("#chapter-editor-dialog"));
+    });
+
+    $("#chapter-editor-confirm-save").addEventListener("click", function () {
+      closeDialog(chapterEditorConfirm);
+      var form = $("#chapter-editor-form");
+      if (typeof form.requestSubmit === "function") {
+        form.requestSubmit();
+      } else {
+        form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+      }
+    });
 
     $("#chapter-editor-form").addEventListener("submit", async function (event) {
       event.preventDefault();

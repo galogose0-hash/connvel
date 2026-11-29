@@ -2048,6 +2048,15 @@
   width: min(1180px, calc(100vw - 48px));
 }
 
+.dash-dialog--confirm {
+  width: min(460px, calc(100vw - 48px));
+}
+
+.dash-dialog--confirm .dialog-actions {
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
 .dash-dialog--editor textarea {
   min-height: min(52vh, 460px);
   line-height: 1.7;

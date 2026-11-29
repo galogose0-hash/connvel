@@ -905,7 +905,7 @@
           <h2 id="chapter-editor-dialog-title">Edit Naskah</h2>
           <p class="dash-card-copy" id="chapter-editor-subtitle">Pilih bab untuk mulai mengedit.</p>
         </div>
-        <button class="dialog-close" type="button" data-close-dialog aria-label="Tutup dialog">
+        <button class="dialog-close" type="button" id="chapter-editor-close" aria-label="Tutup editor naskah">
           <svg class="icon" aria-hidden="true"><use href="#dash-icon-close"/></svg>
         </button>
       </div>
@@ -973,6 +973,25 @@
         </button>
       </div>
     </form>
+  </dialog>
+
+  <dialog class="dash-dialog dash-dialog--confirm" id="chapter-editor-confirm-dialog" aria-labelledby="chapter-editor-confirm-title">
+    <div class="dialog-form">
+      <div class="dialog-head">
+        <div>
+          <p class="dash-kicker">Konfirmasi keluar</p>
+          <h2 id="chapter-editor-confirm-title">Perubahan belum tersimpan</h2>
+        </div>
+      </div>
+      <p class="dash-card-copy">Perubahan pada naskah ini belum tersimpan. Simpan perubahan sebelum keluar, atau batalkan simpan dan keluar.</p>
+      <div class="dialog-actions">
+        <button class="btn btn-outline btn-small" type="button" id="chapter-editor-confirm-discard">Batal simpan dan keluar</button>
+        <button class="btn btn-primary btn-small" type="button" id="chapter-editor-confirm-save">
+          <svg class="icon" aria-hidden="true"><use href="#dash-icon-check"/></svg>
+          Simpan perubahan dan keluar
+        </button>
+      </div>
+    </div>
   </dialog>
 
   <dialog class="dash-dialog" id="author-dialog" aria-labelledby="author-dialog-title">

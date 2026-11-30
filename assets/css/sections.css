@@ -318,20 +318,20 @@
 .novel-cover .book-save {
   top: 8px;
   right: 8px;
-  width: 28px;
-  height: 28px;
+  width: 24px;
+  height: 24px;
 }
 
 .novel-cover .cover-badges {
   top: 8px;
   left: 8px;
-  max-width: calc(100% - 48px);
+  max-width: calc(100% - 44px);
   gap: 3px;
 }
 
 .novel-cover .cover-badges .cover-badge {
-  padding: 1px 3px;
-  font-size: 0.3rem;
+  padding: 2px 3px;
+  font-size: 0.33rem;
   letter-spacing: 0.02em;
 }
 

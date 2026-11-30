@@ -200,18 +200,52 @@
   top: 12px;
   left: 12px;
   z-index: 3;
-  padding: 7px 10px;
+  padding: 3px 6px;
   border: 1px solid rgba(255, 255, 255, 0.5);
   border-radius: 999px;
   background: rgba(251, 247, 239, 0.9);
   -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
   color: var(--ink);
-  font-size: 0.55rem;
+  font-size: 0.44rem;
   font-weight: 600;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.03em;
   line-height: 1;
   text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.cover-badges {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 3;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 4px;
+  max-width: calc(100% - 20px);
+  pointer-events: none;
+}
+
+.book-cover .cover-badges {
+  max-width: calc(100% - 62px);
+}
+
+.cover-badges .cover-badge {
+  position: static;
+}
+
+.cover-badge--editor {
+  border-color: rgba(255, 255, 255, 0.42);
+  background: rgba(180, 90, 58, 0.94);
+  color: var(--cream);
+}
+
+.cover-badge--trending {
+  border-color: rgba(180, 90, 58, 0.45);
+  background: rgba(251, 247, 239, 0.94);
+  color: var(--accent-deep);
 }
 
 .cover-cta {
@@ -280,6 +314,17 @@
 }
 
 .book-save.is-saved .icon {
+  fill: currentColor;
+}
+
+.book-save.is-editor-pick,
+.book-save.is-editor-pick:hover {
+  border-color: rgba(180, 90, 58, 0.55);
+  background: rgba(251, 247, 239, 0.94);
+  color: var(--accent);
+}
+
+.book-save.is-editor-pick .icon {
   fill: currentColor;
 }
 

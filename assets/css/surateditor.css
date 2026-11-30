@@ -191,6 +191,7 @@
 }
 
 .editor-poster-card-cover {
+  position: relative;
   display: block;
   aspect-ratio: 2 / 3;
   overflow: hidden;

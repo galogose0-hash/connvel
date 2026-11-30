@@ -149,6 +149,63 @@
     return local.toISOString().slice(0, 10);
   }
 
+  function coverBadgeLabels(id) {
+    var labels = [];
+    if (id && id === home.spotlight) {
+      labels.push({ kind: "editor", text: "Pilihan editor" });
+    }
+    if (id && (home.trending || []).indexOf(id) !== -1) {
+      labels.push({ kind: "trending", text: "Trending" });
+    }
+    return labels;
+  }
+
+  function coverBadgesMarkup(id) {
+    var labels = coverBadgeLabels(id);
+    if (!labels.length) {
+      return "";
+    }
+    return '<span class="cover-badges">' + labels.map(function (label) {
+      return '<span class="cover-badge cover-badge--' + label.kind + '">' + label.text + "</span>";
+    }).join("") + "</span>";
+  }
+
+  function applyCoverBadges(container, id) {
+    if (!container) {
+      return;
+    }
+
+    var wrapper = container.querySelector(".cover-badges");
+    Array.prototype.forEach.call(container.querySelectorAll(".cover-badge"), function (badge) {
+      if (!wrapper || !wrapper.contains(badge)) {
+        badge.remove();
+      }
+    });
+
+    var markup = coverBadgesMarkup(id);
+    if (!markup) {
+      if (wrapper) {
+        wrapper.remove();
+      }
+      return;
+    }
+
+    if (!wrapper) {
+      wrapper = document.createElement("span");
+      wrapper.className = "cover-badges";
+      container.appendChild(wrapper);
+    }
+    if (wrapper.innerHTML !== markup) {
+      wrapper.innerHTML = markup;
+    }
+  }
+
+  function saveLabel(novel) {
+    return novel.id === home.spotlight
+      ? "Pilihan editor: " + novel.title + ". Simpan ke perpustakaanmu"
+      : "Simpan " + novel.title + " ke perpustakaanmu";
+  }
+
   function updateBookCard(card, novel) {
     if (!novel) {
       return;
@@ -175,9 +232,18 @@
       coverImage.alt = "Sampul " + novel.title;
     }
 
+    applyCoverBadges(coverLink, novel.id);
+
     var saveButton = card.querySelector(".book-save");
     if (saveButton) {
-      saveButton.setAttribute("aria-label", "Simpan " + novel.title + " ke perpustakaanmu");
+      var editorPick = novel.id === home.spotlight;
+      saveButton.classList.toggle("is-editor-pick", editorPick);
+      saveButton.setAttribute("aria-label", saveLabel(novel));
+      if (editorPick) {
+        saveButton.setAttribute("title", "Pilihan editor");
+      } else {
+        saveButton.removeAttribute("title");
+      }
     }
   }
 
@@ -189,9 +255,12 @@
       '<div class="book-cover">' +
       '<a class="book-cover-link" href="' + escapeHtml(novelHref(novel)) + '" aria-label="Baca ' + escapeHtml(novel.title) + '">' +
       '<img src="' + escapeHtml(posterFor(novel)) + '" alt="Sampul ' + escapeHtml(novel.title) + '" width="700" height="1050" loading="lazy">' +
+      coverBadgesMarkup(novel.id) +
       '<span class="cover-cta" aria-hidden="true">Baca sekarang <svg class="icon"><use href="#icon-arrow-right"/></svg></span>' +
       "</a>" +
-      '<button class="book-save" type="button" aria-label="Simpan ' + escapeHtml(novel.title) + ' ke perpustakaanmu" aria-pressed="false">' +
+      '<button class="book-save' + (novel.id === home.spotlight ? " is-editor-pick" : "") +
+      '" type="button" aria-label="' + escapeHtml(saveLabel(novel)) + '"' +
+      (novel.id === home.spotlight ? ' title="Pilihan editor"' : "") + ' aria-pressed="false">' +
       '<svg class="icon" aria-hidden="true"><use href="#icon-bookmark"/></svg>' +
       "</button>" +
       "</div>" +
@@ -201,33 +270,6 @@
       '<p class="book-author">oleh ' + escapeHtml(novel.author) + "</p>" +
       "</div>";
     return card;
-  }
-
-  function applyBadge(card, id) {
-    var coverLink = card.querySelector(".book-cover-link");
-    if (!coverLink) {
-      return;
-    }
-
-    var badge = coverLink.querySelector(".cover-badge");
-    var label = "";
-
-    if (id === home.spotlight) {
-      label = "Pilihan editor";
-    } else if ((home.trending || []).indexOf(id) !== -1) {
-      label = "Trending";
-    }
-
-    if (label) {
-      if (!badge) {
-        badge = document.createElement("span");
-        badge.className = "cover-badge";
-        coverLink.appendChild(badge);
-      }
-      badge.textContent = label;
-    } else if (badge) {
-      badge.remove();
-    }
   }
 
   function syncHomeCarousel() {
@@ -274,7 +316,6 @@
       }
       var card = existing[id] || buildBookCard(novel);
       track.appendChild(card);
-      applyBadge(card, id);
     });
 
     cards.forEach(function (card) {
@@ -367,6 +408,7 @@
     if (coverLink) {
       coverLink.setAttribute("href", novelHref(novel));
       coverLink.setAttribute("aria-label", "Baca " + novel.title);
+      applyCoverBadges(coverLink, novel.id);
     }
 
     var coverImage = row.querySelector(".novel-cover img");
@@ -399,6 +441,7 @@
     row.innerHTML =
       '<a class="novel-cover" href="' + escapeHtml(novelHref(novel)) + '" aria-label="Baca ' + escapeHtml(novel.title) + '">' +
       '<img src="' + escapeHtml(posterFor(novel)) + '" alt="Sampul ' + escapeHtml(novel.title) + '" width="700" height="1050" loading="lazy">' +
+      coverBadgesMarkup(novel.id) +
       "</a>" +
       '<div class="novel-info">' +
       '<p class="book-genre novel-genre">' + escapeHtml(novel.genre) + "</p>" +

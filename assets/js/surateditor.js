@@ -7,6 +7,7 @@
   var MAX_VELOCITY = 48;
   var FRICTION = 0.92;
   var MIN_VELOCITY = 0.2;
+  var home = {};
   var carousel = {
     viewport: null,
     track: null,
@@ -106,10 +107,27 @@
     return "../novel/" + encodeURIComponent(novel.id) + ".html";
   }
 
+  function coverBadgesMarkup(novel) {
+    var labels = [];
+    if (novel.id === home.spotlight) {
+      labels.push({ kind: "editor", text: "Pilihan editor" });
+    }
+    if ((home.trending || []).indexOf(novel.id) !== -1) {
+      labels.push({ kind: "trending", text: "Trending" });
+    }
+    if (!labels.length) {
+      return "";
+    }
+    return '<span class="cover-badges">' + labels.map(function (label) {
+      return '<span class="cover-badge cover-badge--' + label.kind + '">' + label.text + "</span>";
+    }).join("") + "</span>";
+  }
+
   function buildPosterCard(novel) {
     return '<a class="editor-poster-card" href="' + escapeHtml(novelHref(novel)) + '">' +
       '<span class="editor-poster-card-cover"><img src="' + escapeHtml(posterFor(novel)) +
-      '" alt="Sampul ' + escapeHtml(novel.title) + '" width="700" height="1050" loading="lazy"></span>' +
+      '" alt="Sampul ' + escapeHtml(novel.title) + '" width="700" height="1050" loading="lazy">' +
+      coverBadgesMarkup(novel) + "</span>" +
       '<span class="editor-poster-card-title">' + escapeHtml(novel.title) + "</span>" +
       '<span class="editor-poster-card-meta">' +
       escapeHtml(novel.genre || "Cerita Connvel") + " · " + escapeHtml(novel.author || "Penulis Connvel") +
@@ -335,6 +353,7 @@
   }
 
   function applyState(data) {
+    home = (data && data.home) || {};
     applyLetter(data);
     applyPicks(data);
   }

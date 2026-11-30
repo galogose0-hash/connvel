@@ -200,10 +200,22 @@
     }
   }
 
-  function saveLabel(novel) {
-    return novel.id === home.spotlight
-      ? "Pilihan editor: " + novel.title + ". Simpan ke perpustakaanmu"
-      : "Simpan " + novel.title + " ke perpustakaanmu";
+  function editorSaveMarkup() {
+    return '<span class="book-save is-editor-pick" role="img" aria-label="Pilihan editor" title="Pilihan editor">' +
+      '<svg class="icon" aria-hidden="true"><use href="#icon-bookmark"/></svg></span>';
+  }
+
+  function syncEditorSave(container, id, host) {
+    var existing = container.querySelector(".book-save");
+    if (id !== home.spotlight) {
+      if (existing) {
+        existing.remove();
+      }
+      return;
+    }
+    if (!existing && host) {
+      host.insertAdjacentHTML("beforeend", editorSaveMarkup());
+    }
   }
 
   function updateBookCard(card, novel) {
@@ -234,17 +246,7 @@
 
     applyCoverBadges(coverLink, novel.id);
 
-    var saveButton = card.querySelector(".book-save");
-    if (saveButton) {
-      var editorPick = novel.id === home.spotlight;
-      saveButton.classList.toggle("is-editor-pick", editorPick);
-      saveButton.setAttribute("aria-label", saveLabel(novel));
-      if (editorPick) {
-        saveButton.setAttribute("title", "Pilihan editor");
-      } else {
-        saveButton.removeAttribute("title");
-      }
-    }
+    syncEditorSave(card, novel.id, card.querySelector(".book-cover"));
   }
 
   function buildBookCard(novel) {
@@ -258,11 +260,7 @@
       coverBadgesMarkup(novel.id) +
       '<span class="cover-cta" aria-hidden="true">Baca sekarang <svg class="icon"><use href="#icon-arrow-right"/></svg></span>' +
       "</a>" +
-      '<button class="book-save' + (novel.id === home.spotlight ? " is-editor-pick" : "") +
-      '" type="button" aria-label="' + escapeHtml(saveLabel(novel)) + '"' +
-      (novel.id === home.spotlight ? ' title="Pilihan editor"' : "") + ' aria-pressed="false">' +
-      '<svg class="icon" aria-hidden="true"><use href="#icon-bookmark"/></svg>' +
-      "</button>" +
+      (novel.id === home.spotlight ? editorSaveMarkup() : "") +
       "</div>" +
       '<div class="book-meta">' +
       '<p class="book-genre">' + escapeHtml(novel.genre) + "</p>" +
@@ -409,6 +407,7 @@
       coverLink.setAttribute("href", novelHref(novel));
       coverLink.setAttribute("aria-label", "Baca " + novel.title);
       applyCoverBadges(coverLink, novel.id);
+      syncEditorSave(coverLink, novel.id, coverLink);
     }
 
     var coverImage = row.querySelector(".novel-cover img");
@@ -442,6 +441,7 @@
       '<a class="novel-cover" href="' + escapeHtml(novelHref(novel)) + '" aria-label="Baca ' + escapeHtml(novel.title) + '">' +
       '<img src="' + escapeHtml(posterFor(novel)) + '" alt="Sampul ' + escapeHtml(novel.title) + '" width="700" height="1050" loading="lazy">' +
       coverBadgesMarkup(novel.id) +
+      (novel.id === home.spotlight ? editorSaveMarkup() : "") +
       "</a>" +
       '<div class="novel-info">' +
       '<p class="book-genre novel-genre">' + escapeHtml(novel.genre) + "</p>" +

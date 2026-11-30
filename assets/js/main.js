@@ -230,22 +230,6 @@
     updateCarousel();
   }
 
-  document.querySelectorAll(".book-save").forEach(function (button) {
-    button.addEventListener("click", function () {
-      var card = button.closest(".book-card");
-      var titleNode = card ? card.querySelector(".book-title") : null;
-      var title = titleNode ? titleNode.textContent.trim() : "cerita ini";
-      var wasSaved = button.getAttribute("aria-pressed") === "true";
-
-      button.setAttribute("aria-pressed", String(!wasSaved));
-      button.classList.toggle("is-saved", !wasSaved);
-      button.setAttribute(
-        "aria-label",
-        (wasSaved ? "Simpan " : "Hapus ") + title + (wasSaved ? " ke" : " dari") + " perpustakaanmu"
-      );
-    });
-  });
-
   var newsletterForm = document.querySelector(".newsletter-form");
   if (newsletterForm) {
     var emailInput = newsletterForm.querySelector("input[type='email']");

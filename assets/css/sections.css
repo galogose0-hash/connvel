@@ -294,9 +294,9 @@
   -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
   color: var(--ink);
-  cursor: pointer;
-  opacity: 0;
-  transform: translateY(-4px);
+  cursor: default;
+  opacity: 1;
+  transform: none;
   transition: opacity 0.3s ease, transform 0.3s ease, background-color 0.2s ease, color 0.2s ease;
 }
 
@@ -305,20 +305,7 @@
   height: 15px;
 }
 
-.book-save:hover {
-  background: var(--cream);
-}
-
-.book-save.is-saved {
-  color: var(--accent-deep);
-}
-
-.book-save.is-saved .icon {
-  fill: currentColor;
-}
-
-.book-save.is-editor-pick,
-.book-save.is-editor-pick:hover {
+.book-save.is-editor-pick {
   border-color: rgba(180, 90, 58, 0.55);
   background: rgba(251, 247, 239, 0.94);
   color: var(--accent);
@@ -328,10 +315,24 @@
   fill: currentColor;
 }
 
-.book-card:hover .book-save,
-.book-card:focus-within .book-save {
-  opacity: 1;
-  transform: translateY(0);
+.novel-cover .book-save {
+  top: 8px;
+  right: 8px;
+  width: 28px;
+  height: 28px;
+}
+
+.novel-cover .cover-badges {
+  top: 8px;
+  left: 8px;
+  max-width: calc(100% - 48px);
+  gap: 3px;
+}
+
+.novel-cover .cover-badges .cover-badge {
+  padding: 1px 3px;
+  font-size: 0.3rem;
+  letter-spacing: 0.02em;
 }
 
 .book-meta {

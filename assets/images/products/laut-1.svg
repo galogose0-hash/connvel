@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-labelledby="title">
+  <title id="title">Thumbnail Laut 01</title>
+  <defs>
+    <linearGradient id="sea1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3a8490"/>
+      <stop offset="1" stop-color="#0d2d3b"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#sea1)"/>
+  <circle cx="310" cy="72" r="42" fill="#e8be9e" opacity="0.85"/>
+  <path d="M0 170q50-30 100 0t100 0 100 0 100 0v130H0Z" fill="#276274" opacity="0.9"/>
+  <path d="M0 220q50-30 100 0t100 0 100 0 100 0v80H0Z" fill="#1b5262"/>
+  <text x="30" y="72" fill="#f7f1e6" font-family="Georgia, serif" font-size="46">01</text>
+</svg>

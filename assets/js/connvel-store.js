@@ -179,6 +179,7 @@
         visible: true
       }
     ],
+    products: [],
     editorLetter: {
       title: "Surat dari Redaksi",
       body: "Halo, penjelajah cerita!\n\nMinggu ini kami memilih sebuah cerita yang mengajak kita berjalan perlahan: melihat peta, mengikuti jejak, dan akhirnya menemukan jalan pulang yang tidak pernah tercatat. Kami percaya cerita seperti ini layak dinikmati dengan sabar, satu bab demi satu bab.\n\nTerima kasih telah membaca, memberi ruang untuk setiap kisah, dan terus kembali ke Connvel. Jika kamu punya cerita yang ingin dibagikan, ruang tulis kami selalu terbuka.",
@@ -275,6 +276,7 @@
         authors: Array.isArray(data.authors) ? data.authors : clone(defaults.authors),
         home: Object.assign({}, defaults.home, data.home || {}),
         announcements: announcements,
+        products: Array.isArray(data.products) ? data.products : clone(defaults.products),
         submissions: Array.isArray(data.submissions) ? data.submissions : clone(defaults.submissions),
         comments: Array.isArray(data.comments) ? data.comments : clone(defaults.comments),
         editorLetter: Object.assign({}, defaults.editorLetter, data.editorLetter || {}),

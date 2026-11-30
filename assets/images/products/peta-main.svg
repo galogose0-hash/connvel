@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-labelledby="title">
+  <title id="title">Ilustrasi produk Peta edisi utama</title>
+  <defs>
+    <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e8dcc2"/>
+      <stop offset="1" stop-color="#b9a982"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#paper)"/>
+  <path d="M0 0h800v600H0Z" fill="none" stroke="#7b6a5c" stroke-opacity="0.3" stroke-width="2"/>
+  <path d="M100 160q120-90 240 10t250-20M80 300q140-100 260 10t280-30M100 450q130-80 250 20t240-10" fill="none" stroke="#8d3f27" stroke-opacity="0.45" stroke-width="5"/>
+  <path d="M170 520q90-160 220-110t180-180" fill="none" stroke="#a24c2f" stroke-opacity="0.7" stroke-width="6" stroke-dasharray="16 14"/>
+  <circle cx="600" cy="160" r="70" fill="#f7f1e6" opacity="0.85"/>
+  <path d="m600 100 16 44 44 16-44 16-16 44-16-44-44-16 44-16Z" fill="#a24c2f"/>
+  <text x="56" y="104" fill="#3b2a1e" font-family="Georgia, serif" font-size="52" letter-spacing="10">PETA</text>
+  <text x="58" y="142" fill="#8d3f27" font-family="Arial, sans-serif" font-size="18" letter-spacing="5">EDISI UTAMA</text>
+</svg>

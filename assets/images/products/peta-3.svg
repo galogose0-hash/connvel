@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-labelledby="title">
+  <title id="title">Thumbnail Peta 03</title>
+  <defs>
+    <linearGradient id="map3" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e8dcc2"/>
+      <stop offset="1" stop-color="#9c8c68"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#map3)"/>
+  <path d="M90 240q30-120 130-90t80-100" fill="none" stroke="#a24c2f" stroke-width="8" stroke-dasharray="14 12"/>
+  <path d="M300 50a34 34 0 0 0-34 34c0 24 34 60 34 60s34-36 34-60a34 34 0 0 0-34-34Z" fill="#8d3f27"/>
+  <circle cx="300" cy="84" r="12" fill="#f7f1e6"/>
+  <text x="30" y="72" fill="#3b2a1e" font-family="Georgia, serif" font-size="46">03</text>
+</svg>

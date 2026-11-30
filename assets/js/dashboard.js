@@ -8,6 +8,9 @@
   var MAX_POSTER_SIZE = 1.5 * 1024 * 1024;
   var AUTHOR_PHOTO_SIZE = 800;
   var MAX_AUTHOR_PHOTO_SOURCE_SIZE = 12 * 1024 * 1024;
+  var PRODUCT_PHOTO_SIZE = 800;
+  var MAX_PRODUCT_PHOTO_SOURCE_SIZE = 12 * 1024 * 1024;
+  var MAX_PRODUCT_DETAIL_PHOTOS = 12;
   var MAX_HISTORY = 60;
   var HISTORY_DELAY = 400;
 
@@ -20,6 +23,7 @@
     "kotak-masuk": { label: "Kotak Masuk Penulis", title: "Kotak Masuk Penulis" },
     komentar: { label: "Kelola Komentar", title: "Komentar Pembaca" },
     pengumuman: { label: "Pengumuman", title: "Kelola Pengumuman" },
+    produk: { label: "Produk Affiliate", title: "Kelola Produk Affiliate" },
     "surat-pilihan": { label: "Surat dan Pilihan", title: "Surat dan Pilihan" }
   };
 
@@ -28,6 +32,7 @@
     chapters: [],
     authors: [],
     home: { spotlight: "", latest: [], trending: [] },
+    products: [],
     announcements: [],
     submissions: [],
     comments: [],
@@ -40,6 +45,7 @@
   var pendingPoster = "";
   var editingNovelId = "";
   var editingAuthorId = "";
+  var editingProductId = "";
   var pendingAuthorPhoto = "";
   var authorCustomWorks = [];
   var authorCrop = {
@@ -54,6 +60,27 @@
     startY: 0,
     applied: false,
     previousPhoto: "",
+    previousSource: ""
+  };
+  var pendingProductImage = "";
+  var pendingProductDetails = [];
+  var productPhotoQueue = [];
+  var pendingDetailReplaceIndex = -1;
+  var productCrop = {
+    image: null,
+    zoom: 1,
+    scale: 1,
+    x: 0,
+    y: 0,
+    dragging: false,
+    pointerId: null,
+    startX: 0,
+    startY: 0,
+    applied: false,
+    finished: true,
+    finish: null,
+    target: null,
+    previousValue: "",
     previousSource: ""
   };
   var editingChapterId = "";
@@ -785,6 +812,26 @@
     };
   }
 
+  function hydrateProducts(source) {
+    var list = source && Array.isArray(source.products) ? source.products : [];
+    return list.filter(function (item) { return item && typeof item === "object"; }).map(function (item) {
+      var thumbnails = Array.isArray(item.thumbnails) ? item.thumbnails : [];
+      return Object.assign({}, item, {
+        id: String(item.id || ""),
+        title: String(item.title || "").trim(),
+        description: String(item.description || "").trim(),
+        image: String(item.image || "").trim(),
+        thumbnails: thumbnails.map(function (thumb) { return String(thumb || "").trim(); }).filter(Boolean),
+        url: String(item.url || "").trim(),
+        merchant: String(item.merchant || "").trim(),
+        price: String(item.price == null ? "" : item.price).trim(),
+        badge: String(item.badge || "").trim(),
+        order: Math.max(0, Number(item.order) || 0),
+        visible: item.visible !== false
+      });
+    });
+  }
+
   function hydrateData(raw) {
     var source = raw && typeof raw === "object" ? raw : {};
     return {
@@ -792,6 +839,7 @@
       chapters: Array.isArray(source.chapters) ? source.chapters : [],
       authors: Array.isArray(source.authors) ? source.authors : [],
       home: Object.assign({ spotlight: "", latest: [], trending: [] }, source.home || {}),
+      products: hydrateProducts(source),
       announcements: hydrateAnnouncements(source),
       submissions: Array.isArray(source.submissions) ? source.submissions : [],
       comments: Array.isArray(source.comments) ? source.comments : [],
@@ -909,6 +957,17 @@
     return id;
   }
 
+  function uniqueProductId(title) {
+    var base = slugify(title) || "produk";
+    var id = base;
+    var index = 2;
+    while ((DATA.products || []).some(function (product) { return product.id === id; })) {
+      id = base + "-" + index;
+      index += 1;
+    }
+    return id;
+  }
+
   function selectedGenres(container) {
     return $$('input[type="checkbox"]:checked', container).map(function (input) {
       return input.value;
@@ -1001,6 +1060,17 @@
       return photo;
     }
     return "../" + photo.replace(/^(\.\.\/)+/, "");
+  }
+
+  function productSrc(value) {
+    var source = String(value || "");
+    if (!source) {
+      return "";
+    }
+    if (source.indexOf("data:") === 0 || source.charAt(0) === "/" || /^https?:\/\//i.test(source)) {
+      return source;
+    }
+    return "../" + source.replace(/^(\.\.\/)+/, "");
   }
 
   function authorInitials(author) {
@@ -1236,6 +1306,8 @@
       renderComments();
     } else if (view === "pengumuman") {
       renderAnnouncement();
+    } else if (view === "produk") {
+      renderProducts();
     } else if (view === "surat-pilihan") {
       renderEditor();
     }
@@ -1497,6 +1569,59 @@
     }).join("");
 
     $("#author-dash-empty").hidden = authors.length !== 0;
+  }
+
+  function productById(id) {
+    return (DATA.products || []).find(function (product) { return product.id === id; }) || null;
+  }
+
+  function productThumb(product) {
+    var image = product && product.image ? String(product.image).trim() : "";
+    if (image) {
+      return '<span class="novel-thumb"><img src="' + escapeHtml(image) + '" alt=""></span>';
+    }
+    return '<span class="novel-thumb novel-thumb--fallback" aria-hidden="true">' +
+      escapeHtml((product && product.title ? product.title.charAt(0) : "?").toUpperCase()) + "</span>";
+  }
+
+  function renderProducts() {
+    var query = $("#product-search").value.trim().toLowerCase();
+    var products = (DATA.products || []).filter(function (product) {
+      if (!query) {
+        return true;
+      }
+      return [product.title, product.description, product.merchant, product.badge, product.price, product.url]
+        .join(" ")
+        .toLowerCase()
+        .indexOf(query) !== -1;
+    }).sort(function (a, b) {
+      var difference = (Number(a.order) || 0) - (Number(b.order) || 0);
+      return difference || String(a.title || "").localeCompare(String(b.title || ""));
+    });
+
+    $("#product-table-body").innerHTML = products.map(function (product) {
+      var isVisible = product.visible !== false;
+      return "<tr>" +
+        '<td><div class="novel-cell">' + productThumb(product) +
+        '<div class="novel-cell-copy"><strong>' + escapeHtml(product.title) + "</strong></div></div></td>" +
+        "<td>" + escapeHtml(product.merchant || "—") + "</td>" +
+        "<td>" + escapeHtml(product.price || "—") + "</td>" +
+        "<td>" + escapeHtml(Number(product.order) || 0) + "</td>" +
+        '<td><span class="status-pill ' + (isVisible ? "is-live" : "is-hidden") + '">' +
+        (isVisible ? "Tampil" : "Disembunyikan") + "</span></td>" +
+        '<td><div class="row-actions">' +
+        '<button class="icon-button" type="button" data-edit-product="' + escapeHtml(product.id) +
+        '" aria-label="Edit ' + escapeHtml(product.title) + '">' +
+        '<svg class="icon" aria-hidden="true"><use href="#dash-icon-edit"/></svg></button>' +
+        '<button class="table-action" type="button" data-toggle-product="' + escapeHtml(product.id) + '">' +
+        (isVisible ? "Sembunyikan" : "Tampilkan") + "</button>" +
+        '<button class="icon-button icon-button--danger" type="button" data-delete-product="' + escapeHtml(product.id) +
+        '" aria-label="Hapus ' + escapeHtml(product.title) + '">' +
+        '<svg class="icon" aria-hidden="true"><use href="#dash-icon-trash"/></svg></button>' +
+        "</div></td></tr>";
+    }).join("");
+
+    $("#product-empty").hidden = products.length !== 0;
   }
 
   function renderNovelSelect() {
@@ -1868,6 +1993,7 @@
     renderInbox();
     renderComments();
     renderAnnouncement();
+    renderProducts();
     renderEditor();
   }
 
@@ -2135,6 +2261,262 @@
     }
   }
 
+  function renderProductImageList() {
+    var list = $("#product-image-list");
+    if (!pendingProductImage) {
+      list.innerHTML = '<p class="product-photo-empty">Belum ada foto thumbnail yang terunggah.</p>';
+      $("#product-image-hint").textContent = "Belum ada foto thumbnail. Foto utama juga dipakai sebagai fallback foto rincian.";
+      return;
+    }
+
+    list.innerHTML = '<div class="product-uploaded-item" data-product-image-replace title="Klik untuk mengganti">' +
+      '<img src="' + escapeHtml(productSrc(pendingProductImage)) + '" alt="Foto thumbnail produk yang terunggah">' +
+      '<span class="product-detail-item-tools">' +
+      '<button class="product-photo-remove" type="button" data-product-image-remove aria-label="Hapus foto thumbnail">' +
+      '<svg class="icon" aria-hidden="true"><use href="#dash-icon-close"/></svg></button>' +
+      "</span></div>";
+    $("#product-image-hint").textContent = "Klik foto untuk mengganti. Klik silang untuk menghapus.";
+  }
+
+  function resetProductImagePreview(source) {
+    var preview = $("#product-image-preview");
+    if (source) {
+      preview.classList.add("has-image");
+      preview.innerHTML = '<img src="' + escapeHtml(source) + '" alt="Pratinjau foto thumbnail produk">';
+    } else {
+      preview.classList.remove("has-image");
+      preview.innerHTML = '<svg class="icon" aria-hidden="true"><use href="#dash-icon-image"/></svg><span>Pilih gambar</span>';
+    }
+    renderProductImageList();
+  }
+
+  function renderProductDetailList(activeIndex) {
+    var list = $("#product-detail-list");
+    var active = typeof activeIndex === "number" ? activeIndex : -1;
+    if (!pendingProductDetails.length) {
+      list.innerHTML = '<p class="product-photo-empty">Belum ada foto rincian yang terunggah.</p>';
+    } else {
+      list.innerHTML = pendingProductDetails.map(function (value, index) {
+        return '<div class="product-detail-item' + (index === active ? " is-active" : "") + '" data-detail-item="' + index + '">' +
+          '<span class="product-detail-index">' + (index + 1) + "</span>" +
+          '<img src="' + escapeHtml(productSrc(value)) + '" alt="Foto rincian ' + (index + 1) + '">' +
+          '<span class="product-detail-item-tools">' +
+          '<button class="product-detail-tool" type="button" data-detail-replace="' + index + '" aria-label="Ganti foto rincian ' + (index + 1) + '">' +
+          '<svg class="icon" aria-hidden="true"><use href="#dash-icon-edit"/></svg></button>' +
+          '<button class="product-photo-remove" type="button" data-detail-remove="' + index + '" aria-label="Hapus foto rincian ' + (index + 1) + '">' +
+          '<svg class="icon" aria-hidden="true"><use href="#dash-icon-close"/></svg></button>' +
+          "</span></div>";
+      }).join("");
+    }
+    $("#product-thumbnails").value = pendingProductDetails.join("\n");
+    $("#product-detail-hint").textContent = pendingProductDetails.length
+      ? pendingProductDetails.length + " dari " + MAX_PRODUCT_DETAIL_PHOTOS + " foto rincian tersimpan. Klik silang untuk menghapus."
+      : "Belum ada foto rincian.";
+  }
+
+  function clampProductCropPosition() {
+    if (!productCrop.image) {
+      return;
+    }
+    var width = productCrop.image.naturalWidth * productCrop.scale;
+    var height = productCrop.image.naturalHeight * productCrop.scale;
+    productCrop.x = Math.min(0, Math.max(PRODUCT_PHOTO_SIZE - width, productCrop.x));
+    productCrop.y = Math.min(0, Math.max(PRODUCT_PHOTO_SIZE - height, productCrop.y));
+  }
+
+  function drawProductCrop() {
+    var canvas = $("#product-crop-canvas");
+    if (!canvas || !productCrop.image) {
+      return;
+    }
+    var context = canvas.getContext("2d");
+    context.clearRect(0, 0, PRODUCT_PHOTO_SIZE, PRODUCT_PHOTO_SIZE);
+    context.fillStyle = "#efe5d5";
+    context.fillRect(0, 0, PRODUCT_PHOTO_SIZE, PRODUCT_PHOTO_SIZE);
+    context.drawImage(
+      productCrop.image,
+      productCrop.x,
+      productCrop.y,
+      productCrop.image.naturalWidth * productCrop.scale,
+      productCrop.image.naturalHeight * productCrop.scale
+    );
+  }
+
+  function setProductCropLabels(target) {
+    var main = target.type === "main";
+    var replacing = !main && target.index >= 0;
+    $("#product-crop-kicker").textContent = main ? "Foto thumbnail produk" : (replacing ? "Ganti foto rincian" : "Foto rincian produk");
+    $("#product-crop-title").textContent = main ? "Atur Foto Thumbnail" : (replacing ? "Ganti Foto Rincian" : "Tambah Foto Rincian");
+    $("#product-crop-copy").textContent = "Geser gambar dan atur zoom agar bagian penting tetap terlihat. Foto akan dipangkas menjadi 800 × 800 px.";
+  }
+
+  function completeProductPhoto() {
+    if (productCrop.finished) {
+      return;
+    }
+    productCrop.finished = true;
+    var finish = productCrop.finish;
+    productCrop.finish = null;
+    productPhotoQueue.shift();
+    if (finish) {
+      finish();
+    }
+    if (productPhotoQueue.length) {
+      processProductPhotoQueue();
+    }
+  }
+
+  function openProductPhotoCrop(dataUrl, target, finish) {
+    var error = $("#product-form-error");
+    var image = new Image();
+    productCrop.finished = false;
+    productCrop.finish = finish || null;
+    productCrop.target = target;
+
+    image.onload = function () {
+      var canvas = $("#product-crop-canvas");
+      canvas.width = PRODUCT_PHOTO_SIZE;
+      canvas.height = PRODUCT_PHOTO_SIZE;
+      productCrop.image = image;
+      productCrop.zoom = 1;
+      productCrop.scale = Math.max(
+        PRODUCT_PHOTO_SIZE / image.naturalWidth,
+        PRODUCT_PHOTO_SIZE / image.naturalHeight
+      );
+      productCrop.x = (PRODUCT_PHOTO_SIZE - image.naturalWidth * productCrop.scale) / 2;
+      productCrop.y = (PRODUCT_PHOTO_SIZE - image.naturalHeight * productCrop.scale) / 2;
+      productCrop.applied = false;
+      productCrop.previousValue = target.type === "main"
+        ? pendingProductImage
+        : (target.index >= 0 ? pendingProductDetails[target.index] || "" : "");
+      productCrop.previousSource = productSrc(productCrop.previousValue);
+      $("#product-crop-zoom").value = "1";
+      setProductCropLabels(target);
+      clampProductCropPosition();
+      drawProductCrop();
+      error.textContent = "";
+      error.classList.remove("is-visible");
+      openDialog($("#product-crop-dialog"));
+    };
+
+    image.onerror = function () {
+      error.textContent = "Foto produk gagal dibaca. Coba gambar lain.";
+      error.classList.add("is-visible");
+      $("#product-image-file").value = "";
+      $("#product-detail-file").value = "";
+      completeProductPhoto();
+    };
+
+    image.src = dataUrl;
+  }
+
+  function applyProductCrop() {
+    var canvas = $("#product-crop-canvas");
+    if (!canvas || !productCrop.image) {
+      return;
+    }
+    drawProductCrop();
+    var dataUrl = canvas.toDataURL("image/jpeg", 0.86);
+    var target = productCrop.target || { type: "main", index: -1 };
+
+    if (target.type === "main") {
+      pendingProductImage = dataUrl;
+      resetProductImagePreview(dataUrl);
+    } else if (target.index >= 0 && target.index < pendingProductDetails.length) {
+      pendingProductDetails[target.index] = dataUrl;
+      renderProductDetailList(target.index);
+    } else if (pendingProductDetails.length < MAX_PRODUCT_DETAIL_PHOTOS) {
+      pendingProductDetails.push(dataUrl);
+      renderProductDetailList(pendingProductDetails.length - 1);
+    }
+
+    productCrop.applied = true;
+    closeDialog($("#product-crop-dialog"));
+    completeProductPhoto();
+  }
+
+  function readProductPhotoFile(file, target) {
+    var error = $("#product-form-error");
+    productCrop.finished = false;
+    error.textContent = "";
+    error.classList.remove("is-visible");
+
+    if (!file) {
+      completeProductPhoto();
+      return;
+    }
+    if (file.type.indexOf("image/") !== 0) {
+      error.textContent = "Berkas foto produk harus berupa gambar.";
+      error.classList.add("is-visible");
+      completeProductPhoto();
+      return;
+    }
+    if (file.size > MAX_PRODUCT_PHOTO_SOURCE_SIZE) {
+      error.textContent = "Berkas sumber maksimal 12 MB. Foto akan dipangkas menjadi 800 × 800 px sebelum disimpan.";
+      error.classList.add("is-visible");
+      completeProductPhoto();
+      return;
+    }
+
+    var reader = new FileReader();
+    reader.onload = function () {
+      openProductPhotoCrop(reader.result, target, function () {
+        if (target.type === "main") {
+          $("#product-image-file").value = "";
+        } else {
+          $("#product-detail-file").value = "";
+        }
+      });
+    };
+    reader.onerror = function () {
+      error.textContent = "Foto produk gagal dibaca. Coba gambar lain.";
+      error.classList.add("is-visible");
+      completeProductPhoto();
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function processProductPhotoQueue() {
+    var next = productPhotoQueue[0];
+    if (!next) {
+      return;
+    }
+    readProductPhotoFile(next.file, next.target);
+  }
+
+  function queueProductPhotos(fileList, target) {
+    var files = Array.prototype.slice.call(fileList || []);
+    if (!files.length) {
+      return;
+    }
+
+    if (target.type === "main" || target.index >= 0) {
+      files = files.slice(0, 1);
+    } else {
+      files = files.slice(0, Math.max(0, MAX_PRODUCT_DETAIL_PHOTOS - pendingProductDetails.length));
+    }
+
+    if (!files.length) {
+      var error = $("#product-form-error");
+      error.textContent = "Foto rincian sudah mencapai batas " + MAX_PRODUCT_DETAIL_PHOTOS + " foto.";
+      error.classList.add("is-visible");
+      return;
+    }
+
+    files.forEach(function (file) {
+      productPhotoQueue.push({
+        file: file,
+        target: target.type === "detail" && target.index < 0
+          ? { type: "detail", index: -1 }
+          : target
+      });
+    });
+
+    if (productPhotoQueue.length === 1) {
+      processProductPhotoQueue();
+    }
+  }
+
   function resetAuthorForm() {
     $("#author-form").reset();
     $("#author-form-error").textContent = "";
@@ -2172,6 +2554,70 @@
 
     openDialog($("#author-dialog"));
     window.setTimeout(function () { $("#author-name").focus(); }, 30);
+  }
+
+  function isHttpUrl(value) {
+    try {
+      var parsed = new URL(String(value || "").trim());
+      return parsed.protocol === "http:" || parsed.protocol === "https:";
+    } catch (error) {
+      return false;
+    }
+  }
+
+  function resetProductForm() {
+    $("#product-form").reset();
+    $("#product-order").value = "0";
+    $("#product-visible").checked = true;
+    $("#product-form-error").textContent = "";
+    $("#product-form-error").classList.remove("is-visible");
+    $("#product-dialog-kicker").textContent = "Produk baru";
+    $("#product-dialog-title").textContent = "Tambah Produk";
+    $("#product-submit-label").textContent = "Simpan Produk";
+    $("#product-submit-icon").setAttribute("href", "#dash-icon-plus");
+    editingProductId = "";
+    pendingProductImage = "";
+    pendingProductDetails = [];
+    productPhotoQueue.length = 0;
+    pendingDetailReplaceIndex = -1;
+    productCrop.image = null;
+    productCrop.target = null;
+    productCrop.applied = false;
+    productCrop.finished = true;
+    productCrop.finish = null;
+    $("#product-image-file").value = "";
+    $("#product-detail-file").value = "";
+    resetProductImagePreview("");
+    renderProductDetailList(-1);
+  }
+
+  function openProductDialog(product) {
+    resetProductForm();
+
+    if (product) {
+      editingProductId = product.id;
+      $("#product-dialog-kicker").textContent = "Sunting produk";
+      $("#product-dialog-title").textContent = "Edit Produk";
+      $("#product-submit-label").textContent = "Simpan Perubahan";
+      $("#product-submit-icon").setAttribute("href", "#dash-icon-check");
+      $("#product-name").value = product.title || "";
+      $("#product-description").value = product.description || "";
+      $("#product-url").value = product.url || "";
+      $("#product-merchant").value = product.merchant || "";
+      $("#product-price").value = product.price || "";
+      $("#product-badge").value = product.badge || "";
+      $("#product-order").value = String(Number(product.order) || 0);
+      pendingProductImage = product.image || "";
+      resetProductImagePreview(productSrc(pendingProductImage));
+      pendingProductDetails = Array.isArray(product.thumbnails)
+        ? product.thumbnails.slice(0, MAX_PRODUCT_DETAIL_PHOTOS)
+        : [];
+      renderProductDetailList(-1);
+      $("#product-visible").checked = product.visible !== false;
+    }
+
+    openDialog($("#product-dialog"));
+    window.setTimeout(function () { $("#product-name").focus(); }, 30);
   }
 
   function resetChapterForm() {
@@ -3092,6 +3538,129 @@
     cropCanvas.addEventListener("pointerup", stopAuthorCropDrag);
     cropCanvas.addEventListener("pointercancel", stopAuthorCropDrag);
 
+    $("#product-image-file").addEventListener("change", function () {
+      queueProductPhotos(this.files, { type: "main", index: -1 });
+    });
+
+    $("#product-detail-file").addEventListener("change", function () {
+      var target = pendingDetailReplaceIndex >= 0
+        ? { type: "detail", index: pendingDetailReplaceIndex }
+        : { type: "detail", index: -1 };
+      pendingDetailReplaceIndex = -1;
+      queueProductPhotos(this.files, target);
+    });
+
+    $("#product-image-list").addEventListener("click", function (event) {
+      if (event.target.closest("[data-product-image-remove]")) {
+        pendingProductImage = "";
+        resetProductImagePreview("");
+        $("#product-image-file").value = "";
+        return;
+      }
+      if (event.target.closest("[data-product-image-replace]")) {
+        $("#product-image-file").click();
+      }
+    });
+
+    $("#product-detail-list").addEventListener("click", function (event) {
+      var replace = event.target.closest("[data-detail-replace]");
+      if (replace) {
+        pendingDetailReplaceIndex = parseInt(replace.getAttribute("data-detail-replace"), 10) || 0;
+        $("#product-detail-file").click();
+        return;
+      }
+      var remove = event.target.closest("[data-detail-remove]");
+      if (remove) {
+        var index = parseInt(remove.getAttribute("data-detail-remove"), 10) || 0;
+        if (index >= 0 && index < pendingProductDetails.length) {
+          pendingProductDetails.splice(index, 1);
+          renderProductDetailList(-1);
+        }
+        $("#product-detail-file").value = "";
+      }
+    });
+
+    $("#product-crop-zoom").addEventListener("input", function () {
+      if (!productCrop.image) {
+        return;
+      }
+      var nextZoom = parseFloat(this.value) || 1;
+      var centerX = (PRODUCT_PHOTO_SIZE / 2 - productCrop.x) / productCrop.scale;
+      var centerY = (PRODUCT_PHOTO_SIZE / 2 - productCrop.y) / productCrop.scale;
+      var baseScale = Math.max(
+        PRODUCT_PHOTO_SIZE / productCrop.image.naturalWidth,
+        PRODUCT_PHOTO_SIZE / productCrop.image.naturalHeight
+      );
+      productCrop.zoom = nextZoom;
+      productCrop.scale = baseScale * nextZoom;
+      productCrop.x = PRODUCT_PHOTO_SIZE / 2 - centerX * productCrop.scale;
+      productCrop.y = PRODUCT_PHOTO_SIZE / 2 - centerY * productCrop.scale;
+      clampProductCropPosition();
+      drawProductCrop();
+    });
+
+    $("#product-crop-apply").addEventListener("click", applyProductCrop);
+
+    $("#product-crop-dialog").addEventListener("close", function () {
+      if (!productCrop.applied && productCrop.target) {
+        var target = productCrop.target;
+        if (target.type === "main") {
+          pendingProductImage = productCrop.previousValue;
+          resetProductImagePreview(productCrop.previousSource);
+        } else if (target.index >= 0 && target.index < pendingProductDetails.length) {
+          pendingProductDetails[target.index] = productCrop.previousValue;
+          renderProductDetailList(target.index);
+        }
+      }
+      productCrop.applied = false;
+      productCrop.image = null;
+      completeProductPhoto();
+    });
+
+    var productCropCanvas = $("#product-crop-canvas");
+    productCropCanvas.addEventListener("pointerdown", function (event) {
+      if (!productCrop.image) {
+        return;
+      }
+      productCrop.dragging = true;
+      productCrop.pointerId = event.pointerId;
+      productCrop.startX = event.clientX;
+      productCrop.startY = event.clientY;
+      productCropCanvas.setPointerCapture(event.pointerId);
+      event.preventDefault();
+    });
+
+    productCropCanvas.addEventListener("pointermove", function (event) {
+      if (!productCrop.dragging || event.pointerId !== productCrop.pointerId) {
+        return;
+      }
+      var rect = productCropCanvas.getBoundingClientRect();
+      if (!rect.width) {
+        return;
+      }
+      var ratio = PRODUCT_PHOTO_SIZE / rect.width;
+      productCrop.x += (event.clientX - productCrop.startX) * ratio;
+      productCrop.y += (event.clientY - productCrop.startY) * ratio;
+      productCrop.startX = event.clientX;
+      productCrop.startY = event.clientY;
+      clampProductCropPosition();
+      drawProductCrop();
+    });
+
+    function stopProductCropDrag(event) {
+      if (event.pointerId !== productCrop.pointerId) {
+        return;
+      }
+      productCrop.dragging = false;
+      productCrop.pointerId = null;
+      if (productCropCanvas.hasPointerCapture(event.pointerId)) {
+        productCropCanvas.releasePointerCapture(event.pointerId);
+      }
+    }
+
+    productCropCanvas.addEventListener("pointerup", stopProductCropDrag);
+    productCropCanvas.addEventListener("pointercancel", stopProductCropDrag);
+
     $("#author-form").addEventListener("submit", async function (event) {
       event.preventDefault();
       var name = $("#author-name").value.trim();
@@ -3208,6 +3777,125 @@
         renderSummary();
       } else {
         DATA.authors = previousAuthors;
+      }
+    });
+
+    $("#add-product-button").addEventListener("click", function () {
+      openProductDialog(null);
+    });
+
+    $("#product-search").addEventListener("input", renderProducts);
+
+    $("#product-dialog").addEventListener("close", resetProductForm);
+
+    $("#product-form").addEventListener("submit", async function (event) {
+      event.preventDefault();
+      var error = $("#product-form-error");
+      error.textContent = "";
+      error.classList.remove("is-visible");
+
+      var title = $("#product-name").value.trim();
+      var url = $("#product-url").value.trim();
+
+      if (!title) {
+        error.textContent = "Nama produk wajib diisi.";
+        error.classList.add("is-visible");
+        $("#product-name").focus();
+        return;
+      }
+      if (!url || !isHttpUrl(url)) {
+        error.textContent = "URL affiliate harus menggunakan http:// atau https://.";
+        error.classList.add("is-visible");
+        $("#product-url").focus();
+        return;
+      }
+
+      var payload = {
+        title: title,
+        description: $("#product-description").value.trim(),
+        image: pendingProductImage,
+        thumbnails: pendingProductDetails.slice(),
+        url: url,
+        merchant: $("#product-merchant").value.trim(),
+        price: $("#product-price").value.trim(),
+        badge: $("#product-badge").value.trim(),
+        order: Math.max(0, parseInt($("#product-order").value, 10) || 0),
+        visible: $("#product-visible").checked
+      };
+      var editing = editingProductId ? productById(editingProductId) : null;
+
+      if (editingProductId && !editing) {
+        error.textContent = "Produk yang diedit tidak ditemukan. Muat ulang halaman.";
+        error.classList.add("is-visible");
+        return;
+      }
+
+      if (editing) {
+        var previousProduct = Object.assign({}, editing, {
+          thumbnails: (editing.thumbnails || []).slice()
+        });
+        Object.assign(editing, payload);
+        if (!await commit('Produk "' + editing.title + '" diperbarui.')) {
+          Object.assign(editing, previousProduct);
+          return;
+        }
+      } else {
+        var product = Object.assign({ id: uniqueProductId(title) }, payload);
+        DATA.products.unshift(product);
+        if (!await commit('Produk "' + product.title + '" ditambahkan.')) {
+          DATA.products.shift();
+          return;
+        }
+      }
+
+      closeDialog($("#product-dialog"));
+      renderProducts();
+    });
+
+    $("#product-table-body").addEventListener("click", async function (event) {
+      var editButton = event.target.closest("[data-edit-product]");
+      if (editButton) {
+        var product = productById(editButton.getAttribute("data-edit-product"));
+        if (product) {
+          openProductDialog(product);
+        }
+        return;
+      }
+
+      var toggle = event.target.closest("[data-toggle-product]");
+      if (toggle) {
+        var target = productById(toggle.getAttribute("data-toggle-product"));
+        if (!target) {
+          return;
+        }
+        var previousVisible = target.visible;
+        target.visible = previousVisible === false;
+        if (await commit('Produk "' + target.title + '" ' + (target.visible ? "ditampilkan." : "disembunyikan."))) {
+          renderProducts();
+        } else {
+          target.visible = previousVisible;
+        }
+        return;
+      }
+
+      var remove = event.target.closest("[data-delete-product]");
+      if (!remove) {
+        return;
+      }
+      var productToDelete = productById(remove.getAttribute("data-delete-product"));
+      if (!productToDelete || !window.confirm('Hapus produk "' + productToDelete.title + '"?')) {
+        return;
+      }
+
+      var previousProducts = DATA.products.slice();
+      DATA.products = DATA.products.filter(function (item) { return item.id !== productToDelete.id; });
+      if (await commit('Produk "' + productToDelete.title + '" dihapus.')) {
+        if (editingProductId === productToDelete.id) {
+          editingProductId = "";
+        }
+        renderProducts();
+      } else {
+        DATA.products = previousProducts;
       }
     });
 

@@ -23,17 +23,35 @@ async function readBlobText(pathname) {
 export async function readState(store) {
   var raw = await readBlobText(STATE_PATHNAME);
   if (raw) {
+    var parsed = null;
     try {
-      var stored = normalizeState(JSON.parse(raw));
+      parsed = JSON.parse(raw);
+    } catch (error) {
+      /* Data rusak ditimpa ulang dari seed di bawah. */
+    }
+    if (parsed && typeof parsed === "object") {
+      var needsProducts = !Array.isArray(parsed.products);
+      var stored = normalizeState(parsed);
+      var defaults = null;
+      var migrated = false;
+      if (!stored.authors.length || needsProducts) {
+        defaults = normalizeState(seedState);
+      }
       if (!stored.authors.length) {
-        var defaults = normalizeState(seedState);
         stored.authors = defaults.authors.map(function (author) {
           return Object.assign({}, author);
         });
       }
+      if (needsProducts) {
+        stored.products = defaults.products.map(function (product) {
+          return Object.assign({}, product, { thumbnails: product.thumbnails.slice() });
+        });
+        migrated = true;
+      }
+      if (migrated) {
+        await writeState(store, stored);
+      }
       return stored;
-    } catch (error) {
-      /* Data rusak ditimpa ulang dari seed di bawah. */
     }
   }
   var seeded = normalizeState(seedState);
@@ -131,6 +149,26 @@ export function sanitizeState(state) {
       };
     });
 
+  var products = (Array.isArray(source.products) ? source.products : [])
+    .filter(function (product) {
+      return product && product.visible !== false && String(product.title || "").trim();
+    })
+    .map(function (product) {
+      return {
+        id: String(product.id || ""),
+        title: String(product.title || "").trim(),
+        description: String(product.description || "").trim(),
+        image: String(product.image || ""),
+        thumbnails: Array.isArray(product.thumbnails) ? product.thumbnails.slice() : [],
+        url: String(product.url || ""),
+        merchant: String(product.merchant || ""),
+        price: String(product.price || ""),
+        badge: String(product.badge || ""),
+        order: Number.isFinite(product.order) ? product.order : 0,
+        visible: true
+      };
+    });
+
   var announcementSource = Array.isArray(source.announcements)
     ? source.announcements
     : source.announcement && typeof source.announcement === "object"
@@ -157,6 +195,7 @@ export function sanitizeState(state) {
   return {
     novels: novels,
     authors: authors,
+    products: products,
     home: source.home && typeof source.home === "object" ? source.home : {},
     announcements: announcements,
     comments: Array.isArray(source.comments) ? source.comments : [],

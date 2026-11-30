@@ -62,6 +62,75 @@ function uniqueId(base, used) {
   return id;
 }
 
+function isHttpUrl(value) {
+  var text = String(value || "").trim();
+  try {
+    var parsed = new URL(text);
+    return parsed.protocol === "http:" || parsed.protocol === "https:";
+  } catch (error) {
+    return false;
+  }
+}
+
+function productMediaUrl(value) {
+  var text = String(value || "").trim();
+  if (text.indexOf("/assets/") === 0) {
+    return text;
+  }
+  if (/^data:image\/(?:png|jpe?g|webp|gif);base64,[a-z0-9+/=\s]+$/i.test(text)) {
+    return text;
+  }
+  return isHttpUrl(text) ? text : "";
+}
+
+function normalizeProducts(raw) {
+  var usedProductIds = {};
+  var products = [];
+
+  (Array.isArray(raw) ? raw : []).forEach(function (candidate) {
+    if (!candidate || typeof candidate !== "object") {
+      return;
+    }
+    var title = String(candidate.title || "").trim().slice(0, 140);
+    var url = String(candidate.url || "").trim();
+    if (!title || !isHttpUrl(url)) {
+      return;
+    }
+    var baseId = render.slugify(candidate.id) || render.slugify(title) || "produk";
+    if (baseId === "index") {
+      baseId = "produk";
+    }
+    var id = uniqueId(baseId, usedProductIds);
+    var thumbnails = [];
+    var seenThumbnails = {};
+
+    (Array.isArray(candidate.thumbnails) ? candidate.thumbnails : []).forEach(function (thumbnail) {
+      var media = productMediaUrl(thumbnail);
+      if (media && !seenThumbnails[media]) {
+        seenThumbnails[media] = true;
+        thumbnails.push(media);
+      }
+    });
+
+    products.push({
+      id: id,
+      title: title,
+      description: String(candidate.description || "").trim().slice(0, 500),
+      image: productMediaUrl(candidate.image),
+      thumbnails: thumbnails,
+      url: url,
+      merchant: String(candidate.merchant || "").trim().slice(0, 80),
+      price: String(candidate.price || "").trim().slice(0, 80),
+      badge: String(candidate.badge || "").trim().slice(0, 80),
+      order: toInteger(candidate.order, products.length + 1),
+      visible: candidate.visible !== false
+    });
+  });
+
+  products.sort(function (a, b) { return a.order - b.order; });
+  return products;
+}
+
 function normalizeState(raw) {
   var source = raw && typeof raw === "object" ? raw : {};
   var usedNovelIds = {};
@@ -338,6 +407,7 @@ function normalizeState(raw) {
     novels: novels,
     chapters: chapters,
     authors: authors,
+    products: normalizeProducts(source.products),
     home: {
       spotlight: spotlight,
       latest: latest,

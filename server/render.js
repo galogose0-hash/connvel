@@ -228,7 +228,8 @@ function siteFooter() {
     '<a href="/surateditor/pilihan.html">Pilihan dan Trending</a>' +
     '<a href="/info/index.html">Pengumuman</a></nav>' +
     '<nav class="footer-col" aria-label="Support us"><h3>Support us</h3>' +
-    '<a href="../donate.html">Donate</a></nav></div>' +
+    '<a href="../donate.html">Donate</a>' +
+    '<a href="../product/index.html">Katalog Dukung</a></nav></div>' +
     '<div class="container footer-bottom"><p>© 2026 Connvel. Dibuat untuk pembaca, di mana pun.</p></div></footer>';
 }
 

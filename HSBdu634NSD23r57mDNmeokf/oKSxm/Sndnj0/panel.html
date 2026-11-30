@@ -172,6 +172,10 @@
           <svg class="icon" aria-hidden="true"><use href="#dash-icon-megaphone"/></svg>
           <span>Pengumuman</span>
         </button>
+        <button class="dash-nav-item" type="button" data-view="produk">
+          <svg class="icon" aria-hidden="true"><use href="#dash-icon-image"/></svg>
+          <span>Produk Affiliate</span>
+        </button>
       </nav>
 
       <div class="dash-sidebar-foot">
@@ -633,6 +637,50 @@
             <div class="submission-list" id="announcement-list"></div>
             <p class="empty-state" id="announcement-empty" hidden>Belum ada pengumuman. Tambahkan kabar pertama untuk pembaca.</p>
           </div>
+        </section>
+
+        <section class="dash-view" id="view-produk" data-view-panel="produk" hidden>
+          <div class="view-intro view-intro--split">
+            <div>
+              <p class="eyebrow">Katalog Dukung</p>
+              <h2>Atur produk <span class="serif-accent">yang kami rekomendasikan</span>.</h2>
+              <p>Tambah tautan afiliasi, gambar, dan urutan tampil untuk halaman Katalog Dukung.</p>
+            </div>
+            <button class="btn btn-primary" type="button" id="add-product-button">
+              <svg class="icon" aria-hidden="true"><use href="#dash-icon-plus"/></svg>
+              Tambah Produk
+            </button>
+          </div>
+
+          <section class="dash-card table-card" aria-labelledby="product-title">
+            <div class="dash-card-head table-card-head">
+              <div>
+                <p class="dash-kicker">Daftar produk</p>
+                <h2 id="product-title">Kelola Produk Affiliate</h2>
+                <p class="dash-card-copy">Produk diurutkan berdasarkan nomor urutan. Unggah foto thumbnail dan foto rincian langsung dari perangkat.</p>
+              </div>
+              <label class="search-field" for="product-search">
+                <svg class="icon" aria-hidden="true"><use href="#dash-icon-search"/></svg>
+                <input type="search" id="product-search" placeholder="Cari produk, merchant, atau badge..." autocomplete="off">
+              </label>
+            </div>
+            <div class="table-wrap">
+              <table class="dash-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Produk</th>
+                    <th scope="col">Merchant</th>
+                    <th scope="col">Harga</th>
+                    <th scope="col">Urutan</th>
+                    <th scope="col">Status tampil</th>
+                    <th scope="col"><span class="sr-only">Aksi</span></th>
+                  </tr>
+                </thead>
+                <tbody id="product-table-body"></tbody>
+              </table>
+            </div>
+            <p class="empty-state" id="product-empty" hidden>Belum ada produk yang cocok dengan pencarian.</p>
+          </section>
         </section>
 
         <section class="dash-view" id="view-surat-pilihan" data-view-panel="surat-pilihan" hidden>
@@ -1119,6 +1167,143 @@
       <div class="dialog-actions">
         <button class="btn btn-outline btn-small" type="button" data-close-dialog>Batal</button>
         <button class="btn btn-primary btn-small" type="button" id="author-crop-apply">
+          <svg class="icon" aria-hidden="true"><use href="#dash-icon-check"/></svg>
+          Gunakan Foto
+        </button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="dash-dialog" id="product-dialog" aria-labelledby="product-dialog-title">
+    <form id="product-form" class="dialog-form" novalidate>
+      <div class="dialog-head">
+        <div>
+          <p class="dash-kicker" id="product-dialog-kicker">Produk baru</p>
+          <h2 id="product-dialog-title">Tambah Produk</h2>
+        </div>
+        <button class="dialog-close" type="button" data-close-dialog aria-label="Tutup dialog">
+          <svg class="icon" aria-hidden="true"><use href="#dash-icon-close"/></svg>
+        </button>
+      </div>
+
+      <div class="form-grid">
+        <div class="dash-field form-field--full">
+          <label for="product-name">Nama produk</label>
+          <input type="text" id="product-name" name="title" maxlength="160" required>
+        </div>
+        <div class="dash-field form-field--full">
+          <label for="product-description">Deskripsi</label>
+          <textarea id="product-description" name="description" rows="4"></textarea>
+        </div>
+        <div class="dash-field form-field--full">
+          <label for="product-url">URL affiliate</label>
+          <input type="text" id="product-url" name="url" placeholder="https://..." required>
+          <p class="dash-field-hint">Gunakan tautan lengkap dengan http:// atau https://.</p>
+        </div>
+        <div class="dash-field">
+          <label for="product-merchant">Merchant</label>
+          <input type="text" id="product-merchant" name="merchant" maxlength="120">
+        </div>
+        <div class="dash-field">
+          <label for="product-price">Harga</label>
+          <input type="text" id="product-price" name="price" maxlength="80">
+        </div>
+        <div class="dash-field">
+          <label for="product-badge">Badge</label>
+          <input type="text" id="product-badge" name="badge" maxlength="80">
+        </div>
+        <div class="dash-field">
+          <label for="product-order">Urutan</label>
+          <input type="number" id="product-order" name="order" min="0" step="1" value="0">
+        </div>
+        <div class="dash-field form-field--full">
+          <label for="product-image-file">Foto thumbnail / gambar utama</label>
+          <label class="upload-field product-upload-field" for="product-image-file">
+            <span class="upload-preview product-photo-preview" id="product-image-preview">
+              <svg class="icon" aria-hidden="true"><use href="#dash-icon-image"/></svg>
+              <span>Pilih gambar</span>
+            </span>
+            <span class="upload-copy">
+              <strong>Unggah foto thumbnail</strong>
+              <span>Foto utama yang tampil di kartu produk. JPG, PNG, atau WebP. Pilih gambar lalu atur crop ke 800 × 800 px sebelum disimpan.</span>
+            </span>
+            <input type="file" id="product-image-file" accept="image/*">
+          </label>
+          <div class="product-uploaded-list" id="product-image-list"></div>
+          <input type="hidden" id="product-image" name="image">
+          <p class="dash-field-hint" id="product-image-hint">Belum ada foto thumbnail.</p>
+        </div>
+        <div class="dash-field form-field--full">
+          <label for="product-detail-file">Foto rincian produk</label>
+          <label class="upload-field product-upload-field" for="product-detail-file">
+            <span class="upload-preview product-photo-preview" id="product-detail-preview">
+              <svg class="icon" aria-hidden="true"><use href="#dash-icon-image"/></svg>
+              <span>Tambah foto</span>
+            </span>
+            <span class="upload-copy">
+              <strong>Tambah foto rincian</strong>
+              <span>Boleh beberapa foto sekaligus. Klik ikon pensil pada foto untuk mengganti, atau silang untuk menghapus. JPG, PNG, atau WebP; dipangkas 800 × 800 px.</span>
+            </span>
+            <input type="file" id="product-detail-file" accept="image/*" multiple>
+          </label>
+          <div class="product-uploaded-list product-detail-list" id="product-detail-list"></div>
+          <input type="hidden" id="product-thumbnails" name="thumbnails">
+          <p class="dash-field-hint" id="product-detail-hint">Belum ada foto rincian.</p>
+        </div>
+        <div class="dash-field form-field--full">
+          <label class="switch-field" for="product-visible">
+            <span class="switch">
+              <input type="checkbox" id="product-visible" name="visible" checked>
+              <span class="switch-track" aria-hidden="true"></span>
+            </span>
+            <span>
+              <strong>Tampilkan produk</strong>
+              <small>Matikan untuk menyembunyikan produk sementara.</small>
+            </span>
+          </label>
+        </div>
+      </div>
+
+      <p class="dialog-error" id="product-form-error" role="alert" aria-live="polite"></p>
+
+      <div class="dialog-actions">
+        <button class="btn btn-outline btn-small" type="button" data-close-dialog>Batal</button>
+        <button class="btn btn-primary btn-small" type="submit">
+          <svg class="icon" aria-hidden="true"><use id="product-submit-icon" href="#dash-icon-plus"/></svg>
+          <span id="product-submit-label">Simpan Produk</span>
+        </button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="dash-dialog crop-dialog" id="product-crop-dialog" aria-labelledby="product-crop-title">
+    <div class="crop-inner">
+      <div class="dialog-head">
+        <div>
+          <p class="dash-kicker" id="product-crop-kicker">Foto produk</p>
+          <h2 id="product-crop-title">Atur Foto Produk</h2>
+          <p class="dash-card-copy" id="product-crop-copy">Geser gambar dan atur zoom agar bagian penting tetap terlihat. Foto akan dipangkas menjadi 800 × 800 px.</p>
+        </div>
+        <button class="dialog-close" type="button" data-close-dialog aria-label="Tutup pemangkas foto">
+          <svg class="icon" aria-hidden="true"><use href="#dash-icon-close"/></svg>
+        </button>
+      </div>
+
+      <div class="crop-stage">
+        <div class="crop-frame">
+          <canvas id="product-crop-canvas" width="800" height="800" aria-label="Pratinjau hasil pemangkasan foto produk"></canvas>
+        </div>
+      </div>
+
+      <div class="crop-control">
+        <label for="product-crop-zoom">Zoom</label>
+        <input type="range" id="product-crop-zoom" min="1" max="3" step="0.05" value="1">
+        <span class="crop-size" id="product-crop-size">800 × 800 px</span>
+      </div>
+
+      <div class="dialog-actions">
+        <button class="btn btn-outline btn-small" type="button" data-close-dialog>Batal</button>
+        <button class="btn btn-primary btn-small" type="button" id="product-crop-apply">
           <svg class="icon" aria-hidden="true"><use href="#dash-icon-check"/></svg>
           Gunakan Foto
         </button>

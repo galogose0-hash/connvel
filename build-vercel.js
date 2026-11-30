@@ -12,7 +12,7 @@ var SEED_FILE = path.join(SERVER_DIR, "seed-state.mjs");
 var PENULIS_DIR = path.join(ROOT, "penulis");
 
 var ROOT_FILES = ["index.html", "browse.html", "donate.html"];
-var COPY_DIRS = ["novelis", "tentang", "HSBdu634NSD23r57mDNmeokf/oKSxm/Sndnj0", "info", "surateditor"];
+var COPY_DIRS = ["novelis", "tentang", "HSBdu634NSD23r57mDNmeokf/oKSxm/Sndnj0", "info", "surateditor", "product"];
 
 function readState() {
   var raw;

@@ -458,6 +458,9 @@ function serveStatic(request, response, pathname) {
   if (pathname === DASHBOARD_BASE || pathname === DASHBOARD_BASE + "/") {
     pathname = DASHBOARD_BASE + "/index.html";
   }
+  if (pathname === "/product" || pathname === "/product/" || pathname === "/product/index.html") {
+    pathname = "/product/katalogproduk.html";
+  }
 
   var decoded;
   try {

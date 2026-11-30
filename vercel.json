@@ -23,6 +23,21 @@
       "source": "/HSBdu634NSD23r57mDNmeokf/oKSxm/Sndnj0",
       "destination": "/HSBdu634NSD23r57mDNmeokf/oKSxm/Sndnj0/",
       "permanent": false
+    },
+    {
+      "source": "/product",
+      "destination": "/product/katalogproduk.html",
+      "permanent": false
+    },
+    {
+      "source": "/product/",
+      "destination": "/product/katalogproduk.html",
+      "permanent": false
+    },
+    {
+      "source": "/product/index.html",
+      "destination": "/product/katalogproduk.html",
+      "permanent": false
     }
   ],
   "rewrites": [

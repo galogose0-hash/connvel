@@ -9,6 +9,7 @@
   var sortSelect = document.getElementById("author-sort");
   var countLabel = document.getElementById("author-count");
   var emptyState = document.getElementById("author-empty");
+  var synced = false;
 
   function readText(item, name) {
     return (item.getAttribute(name) || "").toLowerCase();
@@ -58,7 +59,7 @@
     }
 
     if (emptyState) {
-      emptyState.hidden = visible !== 0;
+      emptyState.hidden = visible !== 0 || !synced;
     }
   }
 
@@ -71,7 +72,10 @@
   if (genreSelect) genreSelect.addEventListener("change", applyFilters);
   if (sortSelect) sortSelect.addEventListener("change", update);
 
-  document.addEventListener("connvel:authors-updated", update);
+  document.addEventListener("connvel:authors-updated", function () {
+    synced = true;
+    update();
+  });
 
   update();
 })();

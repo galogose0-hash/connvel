@@ -115,7 +115,7 @@ function normalizeProducts(raw) {
     products.push({
       id: id,
       title: title,
-      description: String(candidate.description || "").trim().slice(0, 500),
+      description: String(candidate.description || "").trim(),
       image: productMediaUrl(candidate.image),
       thumbnails: thumbnails,
       url: url,

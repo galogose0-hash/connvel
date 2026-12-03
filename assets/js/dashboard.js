@@ -2928,9 +2928,76 @@
     });
 
     var chapterEditor = $("#chapter-editor-dialog");
+    var unsavedConfirm = $("#unsaved-confirm-dialog");
+    var pendingCloseDialog = null;
+    var persistentDialogs = [
+      chapterEditor,
+      $("#novel-dialog"),
+      $("#author-dialog"),
+      $("#product-dialog")
+    ].filter(Boolean);
+
+    $$("[data-confirm-close-dialog]").forEach(function (button) {
+      button.addEventListener("click", function () {
+        var dialog = button.closest("dialog");
+        if (!dialog || !unsavedConfirm) {
+          return;
+        }
+        pendingCloseDialog = dialog;
+        openDialog(unsavedConfirm);
+      });
+    });
+
+    if (unsavedConfirm) {
+      var unsavedDiscard = $("#unsaved-confirm-discard");
+      var unsavedSave = $("#unsaved-confirm-save");
+
+      if (unsavedDiscard) {
+        unsavedDiscard.addEventListener("click", function () {
+          var dialog = pendingCloseDialog;
+          pendingCloseDialog = null;
+          closeDialog(unsavedConfirm);
+          if (dialog) {
+            closeDialog(dialog);
+          }
+        });
+      }
+
+      if (unsavedSave) {
+        unsavedSave.addEventListener("click", function () {
+          var dialog = pendingCloseDialog;
+          pendingCloseDialog = null;
+          closeDialog(unsavedConfirm);
+          if (!dialog) {
+            return;
+          }
+          var form = dialog.querySelector("form");
+          if (!form) {
+            closeDialog(dialog);
+            return;
+          }
+          if (typeof form.requestSubmit === "function") {
+            form.requestSubmit();
+          } else {
+            form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+          }
+        });
+      }
+
+      unsavedConfirm.addEventListener("close", function () {
+        pendingCloseDialog = null;
+      });
+    }
+
+    persistentDialogs.forEach(function (dialog) {
+      dialog.addEventListener("cancel", function (event) {
+        event.preventDefault();
+      });
+    });
+
     $$(".dash-dialog").forEach(function (dialog) {
       dialog.addEventListener("click", function (event) {
-        if (event.target === dialog && dialog !== chapterEditor) {
+        if (event.target === dialog && persistentDialogs.indexOf(dialog) === -1) {
           closeDialog(dialog);
         }
       });

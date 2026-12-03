@@ -47,6 +47,10 @@
   resize: vertical;
 }
 
+#product-description {
+  min-height: 240px;
+}
+
 .dash-field select {
   padding-right: 40px;
   cursor: pointer;

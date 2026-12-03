@@ -790,7 +790,7 @@
           <p class="dash-kicker" id="novel-dialog-kicker">Katalog baru</p>
           <h2 id="novel-dialog-title">Tambah Novel Baru</h2>
         </div>
-        <button class="dialog-close" type="button" data-close-dialog aria-label="Tutup dialog">
+        <button class="dialog-close" type="button" data-confirm-close-dialog aria-label="Tutup dialog">
           <svg class="icon" aria-hidden="true"><use href="#dash-icon-close"/></svg>
         </button>
       </div>
@@ -1044,6 +1044,25 @@
     </div>
   </dialog>
 
+  <dialog class="dash-dialog dash-dialog--confirm" id="unsaved-confirm-dialog" aria-labelledby="unsaved-confirm-title">
+    <div class="dialog-form">
+      <div class="dialog-head">
+        <div>
+          <p class="dash-kicker">Konfirmasi keluar</p>
+          <h2 id="unsaved-confirm-title">Perubahan belum tersimpan</h2>
+        </div>
+      </div>
+      <p class="dash-card-copy">Perubahan pada formulir ini belum tersimpan. Simpan perubahan sebelum keluar, atau batalkan simpan dan keluar.</p>
+      <div class="dialog-actions">
+        <button class="btn btn-outline btn-small" type="button" id="unsaved-confirm-discard">Batal simpan dan keluar</button>
+        <button class="btn btn-primary btn-small" type="button" id="unsaved-confirm-save">
+          <svg class="icon" aria-hidden="true"><use href="#dash-icon-check"/></svg>
+          Simpan perubahan dan keluar
+        </button>
+      </div>
+    </div>
+  </dialog>
+
   <dialog class="dash-dialog" id="author-dialog" aria-labelledby="author-dialog-title">
     <form id="author-form" class="dialog-form" novalidate>
       <div class="dialog-head">
@@ -1051,7 +1070,7 @@
           <p class="dash-kicker" id="author-dialog-kicker">Penulis baru</p>
           <h2 id="author-dialog-title">Tambah Penulis</h2>
         </div>
-        <button class="dialog-close" type="button" data-close-dialog aria-label="Tutup dialog">
+        <button class="dialog-close" type="button" data-confirm-close-dialog aria-label="Tutup dialog">
           <svg class="icon" aria-hidden="true"><use href="#dash-icon-close"/></svg>
         </button>
       </div>
@@ -1181,7 +1200,7 @@
           <p class="dash-kicker" id="product-dialog-kicker">Produk baru</p>
           <h2 id="product-dialog-title">Tambah Produk</h2>
         </div>
-        <button class="dialog-close" type="button" data-close-dialog aria-label="Tutup dialog">
+        <button class="dialog-close" type="button" data-confirm-close-dialog aria-label="Tutup dialog">
           <svg class="icon" aria-hidden="true"><use href="#dash-icon-close"/></svg>
         </button>
       </div>
@@ -1193,7 +1212,7 @@
         </div>
         <div class="dash-field form-field--full">
           <label for="product-description">Deskripsi</label>
-          <textarea id="product-description" name="description" rows="4"></textarea>
+          <textarea id="product-description" name="description" rows="10"></textarea>
         </div>
         <div class="dash-field form-field--full">
           <label for="product-url">URL affiliate</label>

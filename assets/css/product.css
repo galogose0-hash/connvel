@@ -642,6 +642,27 @@
   .product-card--featured .product-card__media {
     min-height: 220px;
   }
+
+  .product-thumbs-stage {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .product-thumb-control {
+    position: static;
+    flex: none;
+    width: 34px;
+    height: 34px;
+    transform: none;
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .product-thumbs {
+    flex: 1;
+    min-width: 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
